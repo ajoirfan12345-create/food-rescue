@@ -8,6 +8,28 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    <style>
+        /* Styling khusus tombol Login Admin agar serasi dengan navbar bawaan */
+        .btn-admin-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: 1.5px solid #134E2B;
+            border-radius: 999px;
+            background-color: #ffffff;
+            color: #134E2B;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .btn-admin-outline:hover {
+            background-color: #F0FDF4;
+            color: #0e3b20;
+        }
+    </style>
 </head>
 <body>
 
@@ -21,8 +43,8 @@
 
             <nav class="nav-links">
                 <a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Beranda</a>
-                <a href="{{ url('/katalog') }}" class="{{ request()->is('katalog') ? 'active' : '' }}">Katalog Pakan</a>
-                <a href="#cara-kerja">Tentang Kami</a>
+                <a href="{{ url('/katalog') }}" class="{{ request()->is('katalog*') ? 'active' : '' }}">Katalog Pakan</a>
+                <a href="{{ url('/#cara-kerja') }}">Tentang Kami</a>
             </nav>
 
             <div class="nav-actions">
@@ -30,7 +52,10 @@
                     <span class="search-icon">🔍</span>
                     <input type="text" name="q" placeholder="Cari pakan, sayur afkir...">
                 </form>
-                <a href="#unduh-app" class="btn btn-primary-sm">Unduh Aplikasi</a>
+                <a href="{{ url('/#unduh-app') }}" class="btn btn-primary-sm">Unduh Aplikasi</a>
+                <a href="{{ url('/admin/dashboard') }}" class="btn-admin-outline">
+                    <span>🔒</span> Login Admin
+                </a>
             </div>
         </div>
     </header>
@@ -57,9 +82,9 @@
                 <h4>TAUTAN CEPAT</h4>
                 <ul>
                     <li><a href="{{ url('/') }}">Beranda</a></li>
-                    <li><a href="#cara-kerja">Cara Kerja</a></li>
+                    <li><a href="{{ url('/#cara-kerja') }}">Cara Kerja</a></li>
                     <li><a href="{{ url('/katalog') }}">Katalog Pakan</a></li>
-                    <li><a href="#unduh-app">Tentang Kami</a></li>
+                    <li><a href="{{ url('/#unduh-app') }}">Tentang Kami</a></li>
                 </ul>
             </div>
 
