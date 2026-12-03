@@ -14,7 +14,7 @@
             'satuan' => '/kg',
             'harga_coret' => '',
             'batas' => 'Ambil s/d 18:00',
-            'gambar' => 'wortel.jpg'
+            'gambar' => 'wortel.jpeg' 
         ],
         [
             'nama' => 'Sawi Putih Layu',

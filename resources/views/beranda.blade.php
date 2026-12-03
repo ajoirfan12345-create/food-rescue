@@ -499,13 +499,13 @@
 
         @php
             $pakanHariIni = [
-                ['nama' => 'Wortel Afkir', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Pasar Tamin', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'wortel.jpg'],
+                ['nama' => 'Wortel Afkir', 'kategori' => 'Wortel AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Pasar Tamin', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'wortel.jpeg'],
                 ['nama' => 'Sawi Putih Layu', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 8 kg', 'lokasi' => 'Pasar Pasir Gintung', 'harga' => 'Rp1.500/kg', 'lama' => 'Rp3.000/kg', 'batas' => 'AMBIL S/D 18:30', 'gambar' => 'sawi.jpg'],
                 ['nama' => 'Kangkung Layu', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 12 ikat', 'lokasi' => 'Pasar Way Halim', 'harga' => 'Rp1.500', 'lama' => 'Rp2.500', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'kangkung.jpg'],
-                ['nama' => 'Pepaya Terlalu Matang', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Toko Buah Segar', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp5.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'pepaya-matang.jpg'],
+                ['nama' => 'Pepaya Terlalu Matang', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Toko Buah Segar', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp5.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'pepaya.jpg'],
                 ['nama' => 'Pepaya Mentah Afkir', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 3 kg', 'lokasi' => 'Pasar Smep', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:30', 'gambar' => 'pepaya-mentah.jpg'],
                 ['nama' => 'Ampas Tahu Segar', 'kategori' => 'AMPAS & LIMBAH', 'sisa' => 'Sisa 15 kg', 'lokasi' => 'Pabrik Tahu Kedaton', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp3.500/kg', 'batas' => 'AMBIL S/D 17:00', 'gambar' => 'ampas-tahu.jpg'],
-                ['nama' => 'Nasi Sisa Tak Disajikan', 'kategori' => 'SISA DAPUR', 'sisa' => 'Sisa 10 kg', 'lokasi' => 'Warteg Bahari Antasari', 'harga' => 'Rp2.500/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 21:00', 'gambar' => 'nasi-sisa.jpg'],
+                ['nama' => 'Nasi Sisa Tak Disajikan', 'kategori' => 'SISA DAPUR', 'sisa' => 'Sisa 10 kg', 'lokasi' => 'Warteg Bahari Antasari', 'harga' => 'Rp2.500/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 21:00', 'gambar' => 'nasi.jpg'],
                 ['nama' => 'Potongan Sayur Dapur', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 5 kg', 'lokasi' => 'RM Padang Sederhana', 'harga' => 'Rp1.000/kg', 'lama' => 'Rp2.500/kg', 'batas' => 'AMBIL S/D 19:30', 'gambar' => 'potongan-sayur.jpg'],
                 ['nama' => 'Roti Sisa', 'kategori' => 'ROTI & BAKERY', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Hollan Bakery', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp6.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'roti.jpg'],
                 ['nama' => 'Dedak Padi', 'kategori' => 'BIJI & DEDAK', 'sisa' => 'Sisa 20 kg', 'lokasi' => 'Penggilingan Padi Natar', 'harga' => 'Rp1.000/kg', 'lama' => 'Rp2.500/kg', 'batas' => 'AMBIL S/D 18:00', 'gambar' => 'dedak.jpg'],
