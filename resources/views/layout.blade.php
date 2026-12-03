@@ -9,6 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/style.css') }}">
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
         /* Styling khusus tombol Login Admin agar serasi dengan navbar bawaan */
         .btn-admin-outline {
             display: inline-flex;
@@ -44,7 +47,7 @@
             <nav class="nav-links">
                 <a href="{{ url('/') }}" class="{{ request()->is('/') ? 'active' : '' }}">Beranda</a>
                 <a href="{{ url('/katalog') }}" class="{{ request()->is('katalog*') ? 'active' : '' }}">Katalog Pakan</a>
-                <a href="{{ url('/#cara-kerja') }}">Tentang Kami</a>
+                <a href="{{ url('/#cara-kerja') }}" onclick="const el = document.getElementById('cara-kerja'); if (el) { el.scrollIntoView({ behavior: 'smooth' }); return false; }">Tentang Kami</a>
             </nav>
 
             <div class="nav-actions">
@@ -52,7 +55,7 @@
                     <span class="search-icon">🔍</span>
                     <input type="text" name="q" placeholder="Cari pakan, sayur afkir...">
                 </form>
-                <a href="{{ url('/#unduh-app') }}" class="btn btn-primary-sm">Unduh Aplikasi</a>
+                <a href="{{ url('/#unduh-app') }}" onclick="const el = document.getElementById('unduh-app'); if (el) { el.scrollIntoView({ behavior: 'smooth' }); return false; }" class="btn btn-primary-sm">Unduh Aplikasi</a>
                 <a href="{{ url('/admin/dashboard') }}" class="btn-admin-outline">
                     <span>🔒</span> Login Admin
                 </a>
@@ -84,7 +87,7 @@
                     <li><a href="{{ url('/') }}">Beranda</a></li>
                     <li><a href="{{ url('/#cara-kerja') }}">Cara Kerja</a></li>
                     <li><a href="{{ url('/katalog') }}">Katalog Pakan</a></li>
-                    <li><a href="{{ url('/#unduh-app') }}">Tentang Kami</a></li>
+                    <li><a href="{{ url('/#cara-kerja') }}">Tentang Kami</a></li>
                 </ul>
             </div>
 

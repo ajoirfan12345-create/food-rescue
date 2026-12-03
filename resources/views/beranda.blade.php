@@ -286,6 +286,7 @@
     .how-section {
         margin-top: 72px;
         text-align: center;
+        scroll-margin-top: 90px;
     }
     .how-title {
         font-size: 30px;
@@ -389,6 +390,7 @@
         align-items: center;
         gap: 32px;
         overflow: hidden;
+        scroll-margin-top: 90px;
     }
     .app-title {
         font-size: 34px;
@@ -455,7 +457,7 @@
                 <a href="{{ url('/katalog') }}" class="btn-hero-white">
                     Jelajahi Katalog &rarr;
                 </a>
-                <a href="#unduh-apk" class="btn-hero-glass">
+                <a href="#unduh-app" onclick="document.getElementById('unduh-app').scrollIntoView({ behavior: 'smooth' }); return false;" class="btn-hero-glass">
                     &#11015; Unduh APK
                 </a>
             </div>
@@ -538,7 +540,7 @@
     </section>
 
     {{-- 4. CARA KERJA FOOD RESCUE --}}
-    <section class="how-section">
+    <section id="cara-kerja" class="how-section">
         <h2 class="how-title">Cara Kerja <span>Food Rescue</span></h2>
         <p class="how-subtitle">
             Langkah simpel menyelamatkan sisa pangan jadi pakan ternak, sambil menjaga lingkungan tetap bersih tanpa limbah.
@@ -624,7 +626,7 @@
     </section>
 
     {{-- 5. BANNER PROMO APLIKASI MOBILE --}}
-    <section id="unduh-apk" class="app-banner">
+    <section id="unduh-app" class="app-banner">
         <div>
             <div class="hero-badge">
                 <span>📲</span> PESAN HARIAN LEBIH PRAKTIS
