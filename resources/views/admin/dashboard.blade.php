@@ -10,7 +10,6 @@
 </head>
 <body class="admin-body">
 @php
-    // Data contoh (dummy). Nanti diganti data dari database lewat controller.
     $stats = [
         ['label' => 'Total produk aktif', 'value' => '86', 'trend' => '↑ 12% bulan ini', 'icon' => '📦', 'cls' => ''],
         ['label' => 'Transaksi hari ini', 'value' => '124', 'trend' => '↑ 8,4% kemarin', 'icon' => '🛍️', 'cls' => 'blue'],
@@ -22,27 +21,28 @@
         ['id' => 'FR-20479', 'nama' => 'Salsa Anindya', 'item' => 'Buah terlalu matang', 'total' => 'Rp 10.000', 'status' => 'Selesai', 'cls' => 'selesai', 'waktu' => '10:21'],
         ['id' => 'FR-20478', 'nama' => 'Dimas Pratama', 'item' => 'Ampas tahu Pabrik', 'total' => 'Rp 12.000', 'status' => 'Siap diambil', 'cls' => 'siap', 'waktu' => '09:58'],
     ];
-    $aktif = 86; $total = 102;
+    $aktif = 86;
+    $total = 102;
 @endphp
 
 <div class="admin-shell">
     <!-- SIDEBAR -->
     <aside class="admin-sidebar">
-        <div class="admin-brand">
+        <a href="{{ url('/') }}" class="admin-brand" style="text-decoration:none; color:inherit;">
             <div class="admin-logo">🍃</div>
             <div><strong>FoodRescue</strong><small>Admin dashboard</small></div>
-        </div>
+        </a>
 
         <div class="admin-nav-label">MENU UTAMA</div>
         <nav class="admin-nav">
-            <a href="#" class="active">▦ Ringkasan</a>
+            <a href="{{ url('/admin/dashboard') }}" class="active">▦ Ringkasan</a>
             <a href="#">▣ Manajemen Produk</a>
-            <a href="#">$ Riwayat Transaksi <span class="nav-badge">8</span></a>
+            <a href="{{ url('/admin/transaksi') }}">$ Riwayat Transaksi <span class="nav-badge">8</span></a>
         </nav>
 
         <div class="admin-nav-label">PENGELOLAAN</div>
         <nav class="admin-nav">
-            <a href="#">📊 Laporan &amp; Analitik</a>
+            <a href="{{ url('/admin/laporan') }}">📊 Laporan &amp; Analitik</a>
         </nav>
 
         <div class="admin-user">
@@ -93,7 +93,7 @@
                         <h2>Transaksi terbaru</h2>
                         <p>Aktivitas pesanan dari aplikasi</p>
                     </div>
-                    <a href="#" class="btn-outline">Lihat semua →</a>
+                    <a href="{{ url('/admin/transaksi') }}" class="btn-outline">Lihat semua →</a>
                 </div>
                 <table class="trx-table" id="trx-table">
                     <thead>
@@ -159,7 +159,7 @@
                     <strong>Dampak penyelamatan terus bertumbuh</strong>
                     <small>Hari ini, 32 kg makanan berhasil diselamatkan dari potensi terbuang.</small>
                 </div>
-                <a href="#">Lihat laporan →</a>
+                <a href="{{ url('/admin/laporan') }}">Lihat laporan →</a>
             </div>
             <div class="sync">
                 <span class="ico">🔄</span>
@@ -170,7 +170,6 @@
 </div>
 
 <script>
-    // Pencarian cepat di tabel transaksi (client-side)
     document.getElementById('admin-search').addEventListener('input', function (e) {
         const q = e.target.value.trim().toLowerCase();
         document.querySelectorAll('#trx-table tbody tr').forEach(function (tr) {

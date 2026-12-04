@@ -1266,3 +1266,28 @@ a {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+/* === Tampilan Responsif HP === */
+* {
+  box-sizing: border-box;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Ubah layout berjejer menyamping menjadi menumpuk ke bawah di layar HP */
+  .navbar,
+  .hero-actions,
+  .filter-bar,
+  .stats-grid {
+    flex-direction: column;
+    width: 100%;
+  }
+}
