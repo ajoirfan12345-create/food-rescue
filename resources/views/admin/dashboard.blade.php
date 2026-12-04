@@ -46,10 +46,17 @@
         </nav>
 
         <div class="admin-user">
-            <div class="admin-avatar">AD</div>
-            <div><strong>Admin FoodRescue</strong><small>Administrator</small></div>
+            <div class="admin-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'AD', 0, 2)) }}</div>
+            <div><strong>{{ auth()->user()->name ?? 'Admin FoodRescue' }}</strong><small>Administrator</small></div>
             <span class="chev">⇅</span>
         </div>
+
+        <form action="{{ route('logout') }}" method="POST" style="margin-top: 10px;">
+            @csrf
+            <button type="submit" style="width: 100%; padding: 10px 12px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                🚪 Keluar (Logout)
+            </button>
+        </form>
     </aside>
 
     <!-- MAIN -->
@@ -57,7 +64,7 @@
         <div class="admin-topbar">
             <div>
                 <div class="admin-crumb">FoodRescue / Dashboard</div>
-                <h1 class="admin-title">Selamat pagi, Admin 👋</h1>
+                <h1 class="admin-title">Selamat pagi, {{ auth()->user()->name ?? 'Admin' }} 👋</h1>
             </div>
             <div class="admin-top-actions">
                 <label class="admin-search">
@@ -125,7 +132,7 @@
 
                 <div class="cat-progress">
                     <div class="cat-progress-row"><span>Produk aktif</span><strong>{{ $aktif }} / {{ $total }}</strong></div>
-                    <div class="progress-track"><div class="progress-fill" style="width: {{ round($aktif / $total * 100) }}%"></div></div>
+                    <div class="progress-track"><div class="progress-fill" id="cat-progress-fill" data-width="{{ round($aktif / $total * 100) }}"></div></div>
                     <small>{{ $total - $aktif }} produk sedang dinonaktifkan</small>
                 </div>
 
@@ -170,6 +177,9 @@
 </div>
 
 <script>
+    const bar = document.getElementById('cat-progress-fill');
+    if (bar) bar.style.width = bar.dataset.width + '%';
+
     document.getElementById('admin-search').addEventListener('input', function (e) {
         const q = e.target.value.trim().toLowerCase();
         document.querySelectorAll('#trx-table tbody tr').forEach(function (tr) {
