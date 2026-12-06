@@ -11,7 +11,7 @@
         .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
         .chart-wrap { display: flex; align-items: flex-end; justify-content: space-between; height: 210px; gap: 12px; padding-top: 20px; }
         .chart-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
-        .chart-bar { width: 100%; max-width: 28px; border-radius: 8px 8px 4px 4px; }
+        .chart-bar { width: 100%; max-width: 28px; border-radius: 8px 8px 4px 4px; transition: height 0.3s ease; }
         .chart-lbl { font-size: 11px; color: #64748b; margin-top: 8px; }
         .status-row { margin-bottom: 16px; }
         .status-row-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
@@ -22,20 +22,10 @@
 <body class="admin-body">
 @php
     $kpi = [
-        ['label' => 'Total transaksi', 'value' => '103', 'sub' => '↑ 12,8% dari bulan lalu'],
-        ['label' => 'Total pendapatan', 'value' => 'Rp 528.000', 'sub' => '↑ 9,4% dari bulan lalu'],
-        ['label' => 'Produk terselamatkan', 'value' => '140 Kg', 'sub' => '↑ 18,2% dari bulan lalu'],
-        ['label' => 'Mitra aktif', 'value' => '54', 'sub' => '↑ 6 mitra bulan ini'],
-    ];
-    $bars = [
-        ['tgl' => '1 Nov', 'h' => '42%', 'bg' => '#a7f3d0'],
-        ['tgl' => '5 Nov', 'h' => '58%', 'bg' => '#a7f3d0'],
-        ['tgl' => '9 Nov', 'h' => '48%', 'bg' => '#a7f3d0'],
-        ['tgl' => '13 Nov', 'h' => '75%', 'bg' => '#34d399'],
-        ['tgl' => '17 Nov', 'h' => '64%', 'bg' => '#a7f3d0'],
-        ['tgl' => '21 Nov', 'h' => '90%', 'bg' => '#34d399'],
-        ['tgl' => '25 Nov', 'h' => '78%', 'bg' => '#a7f3d0'],
-        ['tgl' => '30 Nov', 'h' => '100%', 'bg' => '#0b4f2c'],
+        ['label' => 'Total transaksi', 'value' => $totalTransaksi, 'sub' => 'Seluruh pesanan masuk'],
+        ['label' => 'Total pendapatan', 'value' => $totalPendapatanFormatted, 'sub' => 'Transaksi non-batal'],
+        ['label' => 'Produk terselamatkan', 'value' => $totalKgTerselamatkan . ' Kg', 'sub' => 'Total pangan diselamatkan'],
+        ['label' => 'Mitra aktif', 'value' => $mitraAktif, 'sub' => 'Mitra penyedia terdaftar'],
     ];
 @endphp
 
@@ -51,7 +41,12 @@
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}">▦ Ringkasan</a>
             <a href="#">▣ Manajemen Produk</a>
-            <a href="{{ url('/admin/transaksi') }}">$ Riwayat Transaksi <span class="nav-badge">8</span></a>
+            <a href="{{ url('/admin/transaksi') }}">
+                $ Riwayat Transaksi
+                @if ($transaksiMenunggu > 0)
+                    <span class="nav-badge">{{ $transaksiMenunggu }}</span>
+                @endif
+            </a>
         </nav>
 
         <div class="admin-nav-label">PENGELOLAAN</div>
@@ -60,10 +55,17 @@
         </nav>
 
         <div class="admin-user">
-            <div class="admin-avatar">AD</div>
-            <div><strong>Admin FoodRescue</strong><small>Administrator</small></div>
+            <div class="admin-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'AD', 0, 2)) }}</div>
+            <div><strong>{{ auth()->user()->name ?? 'Admin FoodRescue' }}</strong><small>Administrator</small></div>
             <span class="chev">⇅</span>
         </div>
+
+        <form action="{{ route('logout') }}" method="POST" style="margin-top: 10px;">
+            @csrf
+            <button type="submit" style="width: 100%; padding: 10px 12px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                🚪 Keluar (Logout)
+            </button>
+        </form>
     </aside>
 
     <!-- MAIN -->
@@ -74,7 +76,7 @@
                 <h1 class="admin-title">Laporan &amp; Analitik</h1>
             </div>
             <div class="admin-top-actions">
-                <span class="admin-date">📅 1–30 Nov 2026 ⌄</span>
+                <span class="admin-date">📅 {{ now()->subDays(7)->format('d M') }}–{{ now()->format('d M Y') }} ⌄</span>
                 <button type="button" onclick="window.print()" class="btn-solid" style="padding:10px 16px;">⬇ Unduh laporan</button>
             </div>
         </div>
@@ -97,13 +99,13 @@
                 <div class="card-head">
                     <div>
                         <h2>Tren transaksi</h2>
-                        <p>Aktivitas pesanan selama November</p>
+                        <p>Aktivitas pesanan 8 hari terakhir</p>
                     </div>
-                    <span class="admin-date">30 hari terakhir ⌄</span>
+                    <span class="admin-date">8 hari terakhir ⌄</span>
                 </div>
                 <div class="chart-wrap">
                     @foreach ($bars as $b)
-                        <div class="chart-col">
+                        <div class="chart-col" title="{{ $b['tgl'] }}: {{ $b['jumlah'] }} transaksi">
                             <div class="chart-bar" style="height:{{ $b['h'] }}; background:{{ $b['bg'] }};"></div>
                             <span class="chart-lbl">{{ $b['tgl'] }}</span>
                         </div>
@@ -121,19 +123,19 @@
                 </div>
 
                 <div class="status-row">
-                    <div class="status-row-head"><span>Selesai</span><span>267 · 81%</span></div>
-                    <div class="progress-track"><div class="progress-fill" style="width:81%; background:#15803d;"></div></div>
+                    <div class="status-row-head"><span>Selesai</span><span>{{ $selesaiCount }} · {{ $selesaiPersen }}%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:{{ $selesaiPersen }}%; background:#15803d;"></div></div>
                 </div>
                 <div class="status-row">
-                    <div class="status-row-head"><span>Menunggu</span><span>58 · 12%</span></div>
-                    <div class="progress-track"><div class="progress-fill" style="width:12%; background:#eab308;"></div></div>
+                    <div class="status-row-head"><span>Menunggu &amp; Siap Diambil</span><span>{{ $menungguCount }} · {{ $menungguPersen }}%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:{{ $menungguPersen }}%; background:#eab308;"></div></div>
                 </div>
                 <div class="status-row">
-                    <div class="status-row-head"><span>Dibatalkan</span><span>13 · 7%</span></div>
-                    <div class="progress-track"><div class="progress-fill" style="width:7%; background:#ef4444;"></div></div>
+                    <div class="status-row-head"><span>Dibatalkan</span><span>{{ $dibatalkanCount }} · {{ $dibatalkanPersen }}%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:{{ $dibatalkanPersen }}%; background:#ef4444;"></div></div>
                 </div>
 
-                <div class="insight-box">📈 Pesanan selesai meningkat 8,4% bulan ini</div>
+                <div class="insight-box">📈 Data terhubung langsung ke database aplikasi mobile</div>
             </section>
         </div>
 
@@ -142,7 +144,7 @@
             <div class="card-head">
                 <div>
                     <h2>Produk paling diminati</h2>
-                    <p>Berdasarkan jumlah terjual bulan ini</p>
+                    <p>Berdasarkan jumlah terjual dari database</p>
                 </div>
                 <a href="{{ url('/katalog') }}" class="btn-outline">Lihat semua →</a>
             </div>
@@ -151,9 +153,20 @@
                     <tr><th>PRODUK</th><th>KATEGORI</th><th>TERJUAL</th><th>PENDAPATAN</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td><strong>Nasi campur MBG</strong></td><td>Sisa Nasi &amp; dapur</td><td>40 Kg</td><td><strong>Rp 40.000</strong></td></tr>
-                    <tr><td><strong>Sayuran sayur Hijau</strong></td><td>Sayur &amp; Buah</td><td>13 Kg</td><td><strong>Rp 32.000</strong></td></tr>
-                    <tr><td><strong>Ampas Tahu Pabrik</strong></td><td>Ampas tahu</td><td>5 Kg</td><td><strong>Rp 10.000</strong></td></tr>
+                    @forelse ($produkTerlaris as $item)
+                        <tr>
+                            <td><strong>{{ $item['nama'] }}</strong></td>
+                            <td>{{ $item['kategori'] }}</td>
+                            <td>{{ $item['terjual'] }}</td>
+                            <td><strong>{{ $item['pendapatan'] }}</strong></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 24px; color: #6b7280;">
+                                Belum ada data penjualan produk.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </section>

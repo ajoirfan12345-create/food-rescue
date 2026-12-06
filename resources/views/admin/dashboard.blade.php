@@ -11,18 +11,37 @@
 <body class="admin-body">
 @php
     $stats = [
-        ['label' => 'Total produk aktif', 'value' => '86', 'trend' => '↑ 12% bulan ini', 'icon' => '📦', 'cls' => ''],
-        ['label' => 'Transaksi hari ini', 'value' => '124', 'trend' => '↑ 8,4% kemarin', 'icon' => '🛍️', 'cls' => 'blue'],
-        ['label' => 'Nilai transaksi', 'value' => 'Rp8,42 jt', 'trend' => '↑ 16,2%', 'icon' => '👛', 'cls' => ''],
+        [
+            'label' => 'Total produk aktif',
+            'value' => $produkAktif,
+            'trend' => 'Dari ' . $totalProduk . ' total menu',
+            'icon'  => '📦',
+            'cls'   => ''
+        ],
+        [
+            'label' => 'Transaksi hari ini',
+            'value' => $transaksiHariIni,
+            'trend' => $transaksiMenunggu . ' menunggu pickup',
+            'icon'  => '🛍️',
+            'cls'   => 'blue'
+        ],
+        [
+            'label' => 'Nilai transaksi',
+            'value' => $nilaiTransaksiFormatted,
+            'trend' => 'Total pesanan aktif',
+            'icon'  => '👛',
+            'cls'   => ''
+        ],
     ];
-    $transaksi = [
-        ['id' => 'FR-20481', 'nama' => 'Nadia Putri', 'item' => 'Sayur Hijau', 'total' => 'Rp 2.000', 'status' => 'Selesai', 'cls' => 'selesai', 'waktu' => '10:42'],
-        ['id' => 'FR-20480', 'nama' => 'Rizky Mahendra', 'item' => 'Nasi MBG', 'total' => 'Rp 7.000', 'status' => 'Menunggu', 'cls' => 'menunggu', 'waktu' => '10:36'],
-        ['id' => 'FR-20479', 'nama' => 'Salsa Anindya', 'item' => 'Buah terlalu matang', 'total' => 'Rp 10.000', 'status' => 'Selesai', 'cls' => 'selesai', 'waktu' => '10:21'],
-        ['id' => 'FR-20478', 'nama' => 'Dimas Pratama', 'item' => 'Ampas tahu Pabrik', 'total' => 'Rp 12.000', 'status' => 'Siap diambil', 'cls' => 'siap', 'waktu' => '09:58'],
+
+    $statusMap = [
+        'menunggu'     => ['label' => 'Menunggu',     'cls' => 'menunggu'],
+        'siap_diambil' => ['label' => 'Siap diambil', 'cls' => 'siap'],
+        'selesai'      => ['label' => 'Selesai',      'cls' => 'selesai'],
+        'dibatalkan'   => ['label' => 'Dibatalkan',   'cls' => 'menunggu'],
     ];
-    $aktif = 86;
-    $total = 102;
+
+    $persenAktif = $totalProduk > 0 ? round(($produkAktif / $totalProduk) * 100) : 0;
 @endphp
 
 <div class="admin-shell">
@@ -37,7 +56,12 @@
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}" class="active">▦ Ringkasan</a>
             <a href="#">▣ Manajemen Produk</a>
-            <a href="{{ url('/admin/transaksi') }}">$ Riwayat Transaksi <span class="nav-badge">8</span></a>
+            <a href="{{ url('/admin/transaksi') }}">
+                $ Riwayat Transaksi
+                @if ($transaksiMenunggu > 0)
+                    <span class="nav-badge">{{ $transaksiMenunggu }}</span>
+                @endif
+            </a>
         </nav>
 
         <div class="admin-nav-label">PENGELOLAAN</div>
@@ -77,7 +101,7 @@
 
         <div class="admin-sub">
             <span>Pantau aktivitas katalog dan pesanan aplikasi hari ini.</span>
-            <span class="admin-date">📅 12 Nov 2026 ⌄</span>
+            <span class="admin-date">📅 {{ now()->format('d M Y') }} ⌄</span>
         </div>
 
         <div class="admin-stats">
@@ -107,15 +131,27 @@
                         <tr><th>ID PESANAN</th><th>PELANGGAN</th><th>TOTAL</th><th>STATUS</th><th>WAKTU</th></tr>
                     </thead>
                     <tbody>
-                        @foreach ($transaksi as $t)
+                        @forelse ($transaksiTerbaru as $t)
+                            @php
+                                $st = $statusMap[$t->status] ?? ['label' => ucfirst($t->status), 'cls' => 'menunggu'];
+                            @endphp
                             <tr>
-                                <td class="trx-id">{{ $t['id'] }}</td>
-                                <td class="trx-name"><strong>{{ $t['nama'] }}</strong><small>{{ $t['item'] }}</small></td>
-                                <td>{{ $t['total'] }}</td>
-                                <td><span class="status {{ $t['cls'] }}">{{ $t['status'] }}</span></td>
-                                <td class="trx-time">{{ $t['waktu'] }}</td>
+                                <td class="trx-id">{{ $t->kode_pesanan }}</td>
+                                <td class="trx-name">
+                                    <strong>{{ $t->user->name ?? 'Pelanggan' }}</strong>
+                                    <small>{{ $t->produk->nama_produk ?? 'Produk dihapus' }} ({{ $t->jumlah_kg }} kg)</small>
+                                </td>
+                                <td>Rp {{ number_format($t->total_harga, 0, ',', '.') }}</td>
+                                <td><span class="status {{ $st['cls'] }}">{{ $st['label'] }}</span></td>
+                                <td class="trx-time">{{ $t->created_at ? $t->created_at->format('H:i') : '-' }}</td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 24px; color: #6b7280;">
+                                    Belum ada transaksi masuk dari aplikasi mobile.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </section>
@@ -131,25 +167,25 @@
                 </div>
 
                 <div class="cat-progress">
-                    <div class="cat-progress-row"><span>Produk aktif</span><strong>{{ $aktif }} / {{ $total }}</strong></div>
-                    <div class="progress-track"><div class="progress-fill" id="cat-progress-fill" data-width="{{ round($aktif / $total * 100) }}"></div></div>
-                    <small>{{ $total - $aktif }} produk sedang dinonaktifkan</small>
+                    <div class="cat-progress-row"><span>Produk aktif</span><strong>{{ $produkAktif }} / {{ $totalProduk }}</strong></div>
+                    <div class="progress-track"><div class="progress-fill" id="cat-progress-fill" data-width="{{ $persenAktif }}"></div></div>
+                    <small>{{ $produkNonaktif }} produk sedang dinonaktifkan</small>
                 </div>
 
                 <div class="cat-item">
                     <span class="cat-ico">✅</span>
                     <div><strong>Tersedia</strong><small>Produk tayang di aplikasi</small></div>
-                    <span class="cat-num">86</span>
+                    <span class="cat-num">{{ $produkTersedia }}</span>
                 </div>
                 <div class="cat-item">
                     <span class="cat-ico warn">⚠️</span>
                     <div><strong>Stok menipis</strong><small>Sisa kurang dari 5 item</small></div>
-                    <span class="cat-num">12</span>
+                    <span class="cat-num">{{ $stokMenipis }}</span>
                 </div>
                 <div class="cat-item">
                     <span class="cat-ico off">🚫</span>
                     <div><strong>Tidak tayang</strong><small>Produk disembunyikan</small></div>
-                    <span class="cat-num">16</span>
+                    <span class="cat-num">{{ $produkNonaktif }}</span>
                 </div>
 
                 <div class="card-actions">
@@ -164,13 +200,13 @@
                 <span class="ico">🍃</span>
                 <div>
                     <strong>Dampak penyelamatan terus bertumbuh</strong>
-                    <small>Hari ini, 32 kg makanan berhasil diselamatkan dari potensi terbuang.</small>
+                    <small>Hari ini, {{ $kgDiselamatkan ?? 0 }} kg makanan berhasil diselamatkan dari potensi terbuang.</small>
                 </div>
                 <a href="{{ url('/admin/laporan') }}">Lihat laporan →</a>
             </div>
             <div class="sync">
                 <span class="ico">🔄</span>
-                <div><strong>Sinkronisasi katalog</strong><small>Terakhir diperbarui 2 menit lalu</small></div>
+                <div><strong>Sinkronisasi katalog</strong><small>Terhubung langsung ke database</small></div>
             </div>
         </div>
     </main>
