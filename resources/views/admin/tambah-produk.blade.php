@@ -103,7 +103,7 @@
             <span>Lengkapi informasi produk surplus agar pembeli dapat menemukannya dengan mudah.</span>
         </div>
 
-        <form action="#" method="POST" enctype="multipart/form-data">
+        <form action="{{ url('/admin/produk/simpan') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="form-layout">
                 <section class="admin-card">
@@ -120,10 +120,10 @@
                             <label class="field-label">Kategori <span class="req">*</span></label>
                             <select name="kategori" class="input-box" required>
                                 <option value="" disabled selected>Pilih kategori</option>
-                                <option value="Sayur & Buah Afkir">Sayur &amp; Buah Afkir</option>
+                                <option value="Sayur & Buah">Sayur &amp; Buah</option>
                                 <option value="Ampas & Hasil Olahan">Ampas &amp; Hasil Olahan</option>
                                 <option value="Roti & Bakery">Roti &amp; Bakery</option>
-                                <option value="Sisa Nasi & Limbah Dapur">Sisa Nasi &amp; Limbah Dapur</option>
+                                <option value="Nasi & Sisa Dapur">Nasi &amp; Sisa Dapur</option>
                             </select>
                         </div>
                         <div class="field-group">
@@ -160,7 +160,7 @@
                         <div class="field-group" style="margin-bottom:0;">
                             <label class="field-label">Stok tersedia <span class="req">*</span></label>
                             <div class="input-affix">
-                                <input type="number" name="stok_kg" placeholder="Jumlah Tersedia" min="1" required>
+                                <input type="number" name="stok_kg" placeholder="Jumlah Tersedia" min="0" required>
                                 <span>Kg</span>
                             </div>
                         </div>
