@@ -21,6 +21,11 @@ class Produk extends Model
         'stok',
         'gambar',
         'link_eksternal',
+        'mitra_id',
+        'harga_normal',
+        'mulai_pengambilan',
+        'batas_pengambilan',
+        'is_active',
     ];
 
     public function admin()
@@ -31,5 +36,15 @@ class Produk extends Model
     public function kategori()
     {
         return $this->belongsTo(Kategori::class, 'id_kategori', 'id_kategori');
+    }
+
+    public function mitra()
+    {
+        return $this->belongsTo(Mitra::class);
+    }
+
+    public function transaksis()
+    {
+        return $this->hasMany(Transaksi::class, 'produk_id', 'id_produk');
     }
 }
