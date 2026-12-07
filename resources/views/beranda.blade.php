@@ -501,24 +501,52 @@
 
         @php
             $pakanHariIni = [
-                ['nama' => 'Wortel Afkir', 'kategori' => 'Wortel AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Pasar Tamin', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'wortel.jpeg'],
-                ['nama' => 'Sawi Putih Layu', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 8 kg', 'lokasi' => 'Pasar Pasir Gintung', 'harga' => 'Rp1.500/kg', 'lama' => 'Rp3.000/kg', 'batas' => 'AMBIL S/D 18:30', 'gambar' => 'sawi.jpg'],
-                ['nama' => 'Kangkung Layu', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 12 ikat', 'lokasi' => 'Pasar Way Halim', 'harga' => 'Rp1.500', 'lama' => 'Rp2.500', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'kangkung.jpg'],
-                ['nama' => 'Pepaya Terlalu Matang', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Toko Buah Segar', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp5.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'pepaya.jpg'],
-                ['nama' => 'Pepaya Mentah Afkir', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 3 kg', 'lokasi' => 'Pasar Smep', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:30', 'gambar' => 'pepaya-mentah.jpg'],
-                ['nama' => 'Ampas Tahu Segar', 'kategori' => 'AMPAS & LIMBAH', 'sisa' => 'Sisa 15 kg', 'lokasi' => 'Pabrik Tahu Kedaton', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp3.500/kg', 'batas' => 'AMBIL S/D 17:00', 'gambar' => 'ampas-tahu.jpg'],
-                ['nama' => 'Nasi Sisa Tak Disajikan', 'kategori' => 'SISA DAPUR', 'sisa' => 'Sisa 10 kg', 'lokasi' => 'Warteg Bahari Antasari', 'harga' => 'Rp2.500/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 21:00', 'gambar' => 'nasi.jpg'],
-                ['nama' => 'Potongan Sayur Dapur', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 5 kg', 'lokasi' => 'RM Padang Sederhana', 'harga' => 'Rp1.000/kg', 'lama' => 'Rp2.500/kg', 'batas' => 'AMBIL S/D 19:30', 'gambar' => 'potongan-sayur.jpg'],
-                ['nama' => 'Roti Sisa', 'kategori' => 'ROTI & BAKERY', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Hollan Bakery', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp6.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'roti.jpg'],
-                ['nama' => 'Dedak Padi', 'kategori' => 'BIJI & DEDAK', 'sisa' => 'Sisa 20 kg', 'lokasi' => 'Penggilingan Padi Natar', 'harga' => 'Rp1.000/kg', 'lama' => 'Rp2.500/kg', 'batas' => 'AMBIL S/D 18:00', 'gambar' => 'dedak.jpg'],
+                ['nama' => 'Wortel Afkir', 'kategori' => 'Wortel AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Pasar Tamin', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'wortel.jpeg', 'url' => url('/katalog')],
+                ['nama' => 'Sawi Putih Layu', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 8 kg', 'lokasi' => 'Pasar Pasir Gintung', 'harga' => 'Rp1.500/kg', 'lama' => 'Rp3.000/kg', 'batas' => 'AMBIL S/D 18:30', 'gambar' => 'sawi.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Kangkung Layu', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 12 ikat', 'lokasi' => 'Pasar Way Halim', 'harga' => 'Rp1.500', 'lama' => 'Rp2.500', 'batas' => 'AMBIL S/D 19:00', 'gambar' => 'kangkung.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Pepaya Terlalu Matang', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Toko Buah Segar', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp5.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'pepaya.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Pepaya Mentah Afkir', 'kategori' => 'BUAH AFKIR', 'sisa' => 'Sisa 3 kg', 'lokasi' => 'Pasar Smep', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 19:30', 'gambar' => 'pepaya-mentah.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Ampas Tahu Segar', 'kategori' => 'AMPAS & LIMBAH', 'sisa' => 'Sisa 15 kg', 'lokasi' => 'Pabrik Tahu Kedaton', 'harga' => 'Rp2.000/kg', 'lama' => 'Rp3.500/kg', 'batas' => 'AMBIL S/D 17:00', 'gambar' => 'ampas-tahu.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Nasi Sisa Tak Disajikan', 'kategori' => 'SISA DAPUR', 'sisa' => 'Sisa 10 kg', 'lokasi' => 'Warteg Bahari Antasari', 'harga' => 'Rp2.500/kg', 'lama' => 'Rp4.000/kg', 'batas' => 'AMBIL S/D 21:00', 'gambar' => 'nasi.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Potongan Sayur Dapur', 'kategori' => 'SAYUR AFKIR', 'sisa' => 'Sisa 5 kg', 'lokasi' => 'RM Padang Sederhana', 'harga' => 'Rp1.000/kg', 'lama' => 'Rp2.500/kg', 'batas' => 'AMBIL S/D 19:30', 'gambar' => 'potongan-sayur.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Roti Sisa', 'kategori' => 'ROTI & BAKERY', 'sisa' => 'Sisa 4 kg', 'lokasi' => 'Hollan Bakery', 'harga' => 'Rp3.000/kg', 'lama' => 'Rp6.000/kg', 'batas' => 'AMBIL S/D 20:00', 'gambar' => 'roti.jpg', 'url' => url('/katalog')],
+                ['nama' => 'Dedak Padi', 'kategori' => 'BIJI & DEDAK', 'sisa' => 'Sisa 20 kg', 'lokasi' => 'Penggilingan Padi Natar', 'harga' => 'Rp1.000/kg', 'lama' => 'Rp2.500/kg', 'batas' => 'AMBIL S/D 18:00', 'gambar' => 'dedak.jpg', 'url' => url('/katalog')],
             ];
+
+            $produkTambahan = [];
+            foreach (($produks ?? collect()) as $p) {
+                $stokVal = (float) ($p->stok ?? 0);
+                $produkTambahan[] = [
+                    'nama' => $p->nama_produk,
+                    'kategori' => $p->kategori->nama_kategori ?? 'PAKAN SURPLUS',
+                    'sisa' => 'Sisa ' . (rtrim(rtrim(number_format($stokVal, 1, ',', '.'), '0'), ',') ?: 0) . ' kg',
+                    'lokasi' => $p->mitra->nama_toko ?? ($p->link_eksternal ?? 'Mitra FoodRescue'),
+                    'harga' => 'Rp' . number_format($p->harga ?? 0, 0, ',', '.') . '/kg',
+                    'lama' => (!empty($p->harga_normal) && $p->harga_normal > $p->harga)
+                        ? 'Rp' . number_format($p->harga_normal, 0, ',', '.') . '/kg'
+                        : '',
+                    'batas' => $p->batas_pengambilan ? 'AMBIL S/D ' . substr($p->batas_pengambilan, 0, 5) : 'SIAP DIAMBIL',
+                    'gambar' => ($p->gambar && str_starts_with($p->gambar, 'produk/'))
+                        ? asset('storage/' . $p->gambar)
+                        : asset('images/' . ($p->gambar ?? 'potongan-sayur.jpg')),
+                    'is_full_url' => $p->gambar && str_starts_with($p->gambar, 'produk/'),
+                    'url' => url('/produk/' . $p->id_produk),
+                ];
+            }
+
+            $daftarTampil = array_merge($produkTambahan, $pakanHariIni);
         @endphp
 
         <div class="product-grid">
-            @foreach ($pakanHariIni as $item)
+            @foreach ($daftarTampil as $item)
+                @php
+                    $srcGambar = !empty($item['is_full_url'])
+                        ? $item['gambar']
+                        : asset('images/' . $item['gambar']);
+                @endphp
                 <div class="product-card">
                     <div class="product-img-wrap">
-                        <img src="{{ asset('images/' . $item['gambar']) }}" alt="{{ $item['nama'] }}" onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
+                        <img src="{{ $srcGambar }}" alt="{{ $item['nama'] }}" onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
                         <span class="product-time-badge">{{ $item['batas'] }}</span>
                     </div>
                     <div class="product-body">
@@ -530,9 +558,11 @@
                         <div class="product-loc">📍 {{ $item['lokasi'] }}</div>
                         <div class="product-price-row">
                             <span class="product-price">{{ $item['harga'] }}</span>
-                            <span class="product-old-price">{{ $item['lama'] }}</span>
+                            @if (!empty($item['lama']))
+                                <span class="product-old-price">{{ $item['lama'] }}</span>
+                            @endif
                         </div>
-                        <a href="{{ url('/katalog') }}" class="btn-detail-card">Detail &rarr;</a>
+                        <a href="{{ $item['url'] }}" class="btn-detail-card">Detail &rarr;</a>
                     </div>
                 </div>
             @endforeach

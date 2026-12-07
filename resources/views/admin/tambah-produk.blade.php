@@ -46,6 +46,7 @@
 
         .status-pill-info { margin-top: 14px; background: #ecfdf5; border: 1px solid #bbf7d0; color: #15803d; padding: 10px 12px; border-radius: 10px; font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
 
+        .error-box { background: #fee2e2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 18px; }
         .form-footer-bar { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
         @media (max-width: 960px) { .form-layout, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; } }
     </style>
@@ -64,8 +65,13 @@
         <div class="admin-nav-label">MENU UTAMA</div>
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}">▦ Ringkasan</a>
-            <a href="{{ url('/admin/produk') }}" class="active">▣ Manajemen Produk</a>
-            <a href="{{ url('/admin/transaksi') }}">$ Riwayat Transaksi <span class="nav-badge">8</span></a>
+            <a href="{{ route('admin.produk.index') }}" class="active">▣ Manajemen Produk</a>
+            <a href="{{ url('/admin/transaksi') }}">
+                $ Riwayat Transaksi
+                @if (($transaksiMenunggu ?? 0) > 0)
+                    <span class="nav-badge">{{ $transaksiMenunggu }}</span>
+                @endif
+            </a>
         </nav>
 
         <div class="admin-nav-label">PENGELOLAAN</div>
@@ -95,7 +101,7 @@
                 <h1 class="admin-title">Tambah produk</h1>
             </div>
             <div class="admin-top-actions">
-                <a href="{{ url('/admin/produk') }}" class="btn-outline" style="padding:10px 16px;">← Kembali ke Produk</a>
+                <a href="{{ route('admin.produk.index') }}" class="btn-outline" style="padding:10px 16px;">← Kembali ke Produk</a>
             </div>
         </div>
 
@@ -103,7 +109,18 @@
             <span>Lengkapi informasi produk surplus agar pembeli dapat menemukannya dengan mudah.</span>
         </div>
 
-        <form action="{{ url('/admin/produk/simpan') }}" method="POST" enctype="multipart/form-data">
+        @if ($errors->any())
+            <div class="error-box">
+                <strong>Periksa kembali isian form:</strong>
+                <ul style="margin:6px 0 0 18px;">
+                    @foreach ($errors->all() as $err)
+                        <li>{{ $err }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        <form action="{{ route('admin.produk.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="form-layout">
                 <section class="admin-card">
@@ -112,29 +129,30 @@
 
                     <div class="field-group">
                         <label class="field-label">Nama produk <span class="req">*</span></label>
-                        <input type="text" name="nama_produk" class="input-box" placeholder="Contoh: Roti sourdough hari ini" required>
+                        <input type="text" name="nama_produk" value="{{ old('nama_produk') }}" class="input-box" placeholder="Contoh: Roti sourdough hari ini" required>
                     </div>
 
                     <div class="form-grid-2">
                         <div class="field-group">
                             <label class="field-label">Kategori <span class="req">*</span></label>
-                            <select name="kategori" class="input-box" required>
-                                <option value="" disabled selected>Pilih kategori</option>
-                                <option value="Sayur & Buah">Sayur &amp; Buah</option>
-                                <option value="Ampas & Hasil Olahan">Ampas &amp; Hasil Olahan</option>
-                                <option value="Roti & Bakery">Roti &amp; Bakery</option>
-                                <option value="Nasi & Sisa Dapur">Nasi &amp; Sisa Dapur</option>
+                            <select name="id_kategori" class="input-box" required>
+                                <option value="" disabled {{ old('id_kategori') ? '' : 'selected' }}>Pilih kategori</option>
+                                @foreach ($kategoris as $kat)
+                                    <option value="{{ $kat->id_kategori }}" {{ old('id_kategori') == $kat->id_kategori ? 'selected' : '' }}>
+                                        {{ $kat->nama_kategori }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
                         <div class="field-group">
-                            <label class="field-label">Nama Toko <span class="req">*</span></label>
-                            <input type="text" name="nama_toko" class="input-box" placeholder="Masukan Nama Toko" required>
+                            <label class="field-label">Nama Toko / Lokasi <span class="req">*</span></label>
+                            <input type="text" name="nama_toko" value="{{ old('nama_toko') }}" class="input-box" placeholder="Masukan Nama Toko" required>
                         </div>
                     </div>
 
                     <div class="field-group" style="margin-bottom:0;">
                         <label class="field-label">Deskripsi produk</label>
-                        <textarea name="deskripsi" class="input-box" placeholder="Ceritakan kondisi, isi, atau informasi penting produk..."></textarea>
+                        <textarea name="deskripsi" class="input-box" placeholder="Ceritakan kondisi, isi, atau informasi penting produk...">{{ old('deskripsi') }}</textarea>
                     </div>
 
                     <hr class="form-divider">
@@ -147,20 +165,20 @@
                             <label class="field-label">Harga setelah diskon <span class="req">*</span></label>
                             <div class="input-affix">
                                 <span>Rp</span>
-                                <input type="number" name="harga_diskon" placeholder="0" min="0" required>
+                                <input type="number" name="harga" value="{{ old('harga') }}" placeholder="0" min="0" required>
                             </div>
                         </div>
                         <div class="field-group" style="margin-bottom:0;">
                             <label class="field-label">Harga normal <span class="opt">(opsional)</span></label>
                             <div class="input-affix">
                                 <span>Rp</span>
-                                <input type="number" name="harga_normal" placeholder="0" min="0">
+                                <input type="number" name="harga_normal" value="{{ old('harga_normal') }}" placeholder="0" min="0">
                             </div>
                         </div>
                         <div class="field-group" style="margin-bottom:0;">
                             <label class="field-label">Stok tersedia <span class="req">*</span></label>
                             <div class="input-affix">
-                                <input type="number" name="stok_kg" placeholder="Jumlah Tersedia" min="0" required>
+                                <input type="number" step="0.1" name="stok" value="{{ old('stok') }}" placeholder="Jumlah Tersedia" min="0" required>
                                 <span>Kg</span>
                             </div>
                         </div>
@@ -173,12 +191,12 @@
 
                     <div class="form-grid-2">
                         <div class="field-group" style="margin-bottom:0;">
-                            <label class="field-label">Mulai pengambilan <span class="req">*</span></label>
-                            <input type="time" name="mulai_ambil" class="input-box" required>
+                            <label class="field-label">Mulai pengambilan</label>
+                            <input type="time" name="mulai_pengambilan" value="{{ old('mulai_pengambilan') }}" class="input-box">
                         </div>
                         <div class="field-group" style="margin-bottom:0;">
-                            <label class="field-label">Batas pengambilan <span class="req">*</span></label>
-                            <input type="time" name="batas_ambil" class="input-box" required>
+                            <label class="field-label">Batas pengambilan</label>
+                            <input type="time" name="batas_pengambilan" value="{{ old('batas_pengambilan') }}" class="input-box">
                         </div>
                     </div>
                 </section>
@@ -189,18 +207,18 @@
                         <div class="form-section-desc">Gunakan foto yang jelas dan menarik.</div>
 
                         <label class="upload-dropzone" for="foto-produk">
-                            <input type="file" id="foto-produk" name="foto" accept="image/png, image/jpeg" style="display:none;" onchange="previewFoto(this)">
+                            <input type="file" id="foto-produk" name="gambar" accept="image/png, image/jpeg, image/webp" style="display:none;" onchange="previewFoto(this)">
                             <img id="preview-img" alt="Preview Foto Produk">
                             <div id="upload-placeholder">
                                 <div class="upload-ico" style="margin:0 auto 8px;">🖼️</div>
                                 <strong>Unggah foto</strong><br>
-                                <small>JPG atau PNG, maks. 5 MB</small>
+                                <small>JPG atau PNG, maks. 2 MB</small>
                             </div>
                         </label>
 
                         <div class="upload-note">
                             <span>ⓘ</span>
-                            <span>Foto pertama akan menjadi gambar utama produk.</span>
+                            <span>Foto utama akan ditampilkan di katalog web dan aplikasi mobile.</span>
                         </div>
                     </section>
 
@@ -211,7 +229,7 @@
                                 <div style="font-size:12px; color:#64748b;">Produk langsung terlihat di aplikasi</div>
                             </div>
                             <label class="switch">
-                                <input type="checkbox" name="is_active" id="toggle-tampil" checked onchange="updateStatusTampil(this)">
+                                <input type="checkbox" name="is_active" value="1" id="toggle-tampil" {{ old('is_active', '1') ? 'checked' : '' }} onchange="updateStatusTampil(this)">
                                 <span class="slider"></span>
                             </label>
                         </div>
@@ -227,7 +245,7 @@
             <div class="form-footer-bar">
                 <span style="font-size:12px; color:#64748b;"><span style="color:#dc2626;">*</span> Wajib diisi</span>
                 <div style="display:flex; gap:10px;">
-                    <a href="{{ url('/admin/produk') }}" class="btn-outline" style="padding:11px 20px;">Batal</a>
+                    <a href="{{ route('admin.produk.index') }}" class="btn-outline" style="padding:11px 20px;">Batal</a>
                     <button type="submit" class="btn-solid" style="padding:11px 22px;">+ Simpan produk</button>
                 </div>
             </div>
@@ -264,6 +282,7 @@
             text.textContent = 'Produk akan disembunyikan (draft).';
         }
     }
+    updateStatusTampil(document.getElementById('toggle-tampil'));
 </script>
 </body>
 </html>
