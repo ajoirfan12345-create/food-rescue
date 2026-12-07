@@ -205,8 +205,8 @@
                             <td class="{{ $p['stokCls'] }}">{{ $p['stok'] }}</td>
                             <td><span class="status {{ $p['cls'] }}">{{ $p['status'] }}</span></td>
                             <td style="text-align:center;">
-                                <a href="{{ url('/admin/produk/tambah') }}" class="btn-edit-row" title="Edit produk">✎</a>
-                            </td>
+                              <a href="{{ url('/admin/produk/' . $loop->iteration . '/edit') }}" class="btn-edit-row" title="Edit produk">✎</a>
+                            </td>   
                         </tr>
                     @endforeach
                 </tbody>

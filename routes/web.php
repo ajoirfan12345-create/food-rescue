@@ -36,6 +36,10 @@ Route::get('/admin/produk/tambah', function () {
     return view('admin.tambah-produk');
 });
 
+Route::get('/admin/produk/{id}/edit', function ($id) {
+    return view('admin.produk-edit', ['productId' => $id]);
+})->name('admin.produk.edit');
+
 Route::get('/admin/produk', function () {
     return view('admin.produk');
 });
