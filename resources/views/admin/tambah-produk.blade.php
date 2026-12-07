@@ -64,7 +64,7 @@
         <div class="admin-nav-label">MENU UTAMA</div>
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}">▦ Ringkasan</a>
-            <a href="{{ url('/admin/produk/tambah') }}" class="active">▣ Manajemen Produk</a>
+            <a href="{{ url('/admin/produk') }}" class="active">▣ Manajemen Produk</a>
             <a href="{{ url('/admin/transaksi') }}">$ Riwayat Transaksi <span class="nav-badge">8</span></a>
         </nav>
 
@@ -95,7 +95,7 @@
                 <h1 class="admin-title">Tambah produk</h1>
             </div>
             <div class="admin-top-actions">
-                <a href="{{ url('/admin/dashboard') }}" class="btn-outline" style="padding:10px 16px;">← Kembali ke Produk</a>
+                <a href="{{ url('/admin/produk') }}" class="btn-outline" style="padding:10px 16px;">← Kembali ke Produk</a>
             </div>
         </div>
 
@@ -227,7 +227,7 @@
             <div class="form-footer-bar">
                 <span style="font-size:12px; color:#64748b;"><span style="color:#dc2626;">*</span> Wajib diisi</span>
                 <div style="display:flex; gap:10px;">
-                    <a href="{{ url('/admin/dashboard') }}" class="btn-outline" style="padding:11px 20px;">Batal</a>
+                    <a href="{{ url('/admin/produk') }}" class="btn-outline" style="padding:11px 20px;">Batal</a>
                     <button type="submit" class="btn-solid" style="padding:11px 22px;">+ Simpan produk</button>
                 </div>
             </div>

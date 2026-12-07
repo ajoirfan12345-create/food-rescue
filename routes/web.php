@@ -35,3 +35,7 @@ Route::get('/admin/pengguna', function () {
 Route::get('/admin/produk/tambah', function () {
     return view('admin.tambah-produk');
 });
+
+Route::get('/admin/produk', function () {
+    return view('admin.produk');
+});

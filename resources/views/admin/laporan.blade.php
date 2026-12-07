@@ -41,7 +41,7 @@
         <div class="admin-nav-label">MENU UTAMA</div>
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}">▦ Ringkasan</a>
-            <a href="{{ url('/admin/produk/tambah') }}">▣ Manajemen Produk</a>
+            <a href="{{ url('/admin/produk') }}">▣ Manajemen Produk</a>
             <a href="{{ url('/admin/transaksi') }}">
                 $ Riwayat Transaksi
                 @if ($transaksiMenunggu > 0)

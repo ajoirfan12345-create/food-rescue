@@ -56,7 +56,7 @@
         <div class="admin-nav-label">MENU UTAMA</div>
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}" class="active">▦ Ringkasan</a>
-            <a href="{{ url('/admin/produk/tambah') }}">▣ Manajemen Produk</a>
+            <a href="{{ url('/admin/produk') }}">▣ Manajemen Produk</a>
             <a href="{{ url('/admin/transaksi') }}">
                 $ Riwayat Transaksi
                 @if ($transaksiMenunggu > 0)
@@ -189,7 +189,7 @@
 
                 <div class="card-actions">
                     <a href="{{ url('/admin/produk/tambah') }}" class="btn-solid" style="text-align:center; text-decoration:none;">+ Tambah produk baru</a>
-                    <a href="{{ url('/admin/produk/tambah') }}" class="btn-outline" style="padding:12px">✎ Kelola semua produk</a>
+                    <a href="{{ url('/admin/produk') }}" class="btn-outline" style="padding:12px">✎ Kelola semua produk</a>
                 </div>
             </section>
         </div>
