@@ -12,6 +12,8 @@
         .kpi-num-green { color: #15803d; }
         .kpi-num-amber { color: #d97706; }
 
+        .alert-success-box { background: #dcfce7; border: 1px solid #86efac; color: #15803d; padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+
         .tab-bar { display: flex; gap: 10px; margin: 16px 0; flex-wrap: wrap; }
         .tab-btn { background: transparent; border: none; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; color: #64748b; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
         .tab-btn.active { background: #dcfce7; color: #15803d; }
@@ -92,10 +94,13 @@
             'gambar' => 'ampas-tahu.jpg',
         ],
     ];
+
+    if (session('produk_baru')) {
+        array_unshift($produkList, session('produk_baru'));
+    }
 @endphp
 
 <div class="admin-shell">
-    <!-- SIDEBAR -->
     <aside class="admin-sidebar">
         <a href="{{ url('/') }}" class="admin-brand" style="text-decoration:none; color:inherit;">
             <div class="admin-logo">
@@ -131,7 +136,6 @@
         </form>
     </aside>
 
-    <!-- MAIN -->
     <main class="admin-main">
         <div class="admin-topbar">
             <div>
@@ -150,7 +154,13 @@
             <span>Kelola katalog, stok, harga, dan visibilitas produk aplikasi.</span>
         </div>
 
-        <!-- 4 Kartu KPI -->
+        @if (session('success'))
+            <div class="alert-success-box" id="alert-box">
+                <span>✅ {{ session('success') }}</span>
+                <button type="button" onclick="document.getElementById('alert-box').remove()" style="background:none; border:none; font-weight:700; color:#15803d; cursor:pointer;">✕</button>
+            </div>
+        @endif
+
         <div class="stats-4">
             @foreach ($kpi as $k)
                 <div class="admin-card">
@@ -162,7 +172,6 @@
             @endforeach
         </div>
 
-        <!-- Tabel Daftar Produk -->
         <section class="admin-card">
             <div class="card-head" style="margin-bottom:4px;">
                 <div class="tab-bar" style="margin:0;">
@@ -213,7 +222,7 @@
             </table>
 
             <div class="table-pager">
-                <span>Menampilkan 1–4 dari 102 produk</span>
+                <span>Menampilkan 1–{{ count($produkList) }} dari 102 produk</span>
                 <div class="pager-group">
                     <button type="button" class="pager-btn">Sebelumnya</button>
                     <button type="button" class="pager-btn active">1</button>
