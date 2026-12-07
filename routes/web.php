@@ -27,3 +27,11 @@ Route::middleware(['auth', IsAdmin::class])->group(function () {
     Route::get('/admin/transaksi', [AdminController::class, 'transaksi'])->name('admin.transaksi');
     Route::get('/admin/laporan', [AdminController::class, 'laporan'])->name('admin.laporan');
 });
+
+Route::get('/admin/pengguna', function () {
+    return view('admin.pengguna');
+});
+
+Route::get('/admin/produk/tambah', function () {
+    return view('admin.tambah-produk');
+});

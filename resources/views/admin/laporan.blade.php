@@ -30,17 +30,18 @@
 @endphp
 
 <div class="admin-shell">
-    <!-- SIDEBAR -->
     <aside class="admin-sidebar">
         <a href="{{ url('/') }}" class="admin-brand" style="text-decoration:none; color:inherit;">
-            <div class="admin-logo">🍃</div>
+            <div class="admin-logo">
+                <img src="{{ asset('images/logo-foodrescue.png') }}" alt="Logo FoodRescue" style="width:24px; height:24px; object-fit:contain;">
+            </div>
             <div><strong>FoodRescue</strong><small>Admin dashboard</small></div>
         </a>
 
         <div class="admin-nav-label">MENU UTAMA</div>
         <nav class="admin-nav">
             <a href="{{ url('/admin/dashboard') }}">▦ Ringkasan</a>
-            <a href="#">▣ Manajemen Produk</a>
+            <a href="{{ url('/admin/produk/tambah') }}">▣ Manajemen Produk</a>
             <a href="{{ url('/admin/transaksi') }}">
                 $ Riwayat Transaksi
                 @if ($transaksiMenunggu > 0)
@@ -52,6 +53,7 @@
         <div class="admin-nav-label">PENGELOLAAN</div>
         <nav class="admin-nav">
             <a href="{{ url('/admin/laporan') }}" class="active">📊 Laporan &amp; Analitik</a>
+            <a href="{{ url('/admin/pengguna') }}">👥 Kelola Pengguna</a>
         </nav>
 
         <div class="admin-user">
@@ -63,12 +65,11 @@
         <form action="{{ route('logout') }}" method="POST" style="margin-top: 10px;">
             @csrf
             <button type="submit" style="width: 100%; padding: 10px 12px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
-                🚪 Keluar (Logout)
+                🚪 Keluar
             </button>
         </form>
     </aside>
 
-    <!-- MAIN -->
     <main class="admin-main">
         <div class="admin-topbar">
             <div>
@@ -94,7 +95,6 @@
         </div>
 
         <div class="admin-grid" style="margin-bottom:20px;">
-            <!-- Tren transaksi -->
             <section class="admin-card">
                 <div class="card-head">
                     <div>
@@ -113,7 +113,6 @@
                 </div>
             </section>
 
-            <!-- Status pesanan -->
             <section class="admin-card">
                 <div class="card-head">
                     <div>
@@ -139,7 +138,6 @@
             </section>
         </div>
 
-        <!-- Produk paling diminati -->
         <section class="admin-card">
             <div class="card-head">
                 <div>

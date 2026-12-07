@@ -12,6 +12,13 @@
         html {
             scroll-behavior: smooth;
         }
+        .brand-logo-img {
+            width: 34px;
+            height: 34px;
+            object-fit: contain;
+            border-radius: 8px;
+            display: block;
+        }
         /* Styling khusus tombol Login Admin agar serasi dengan navbar bawaan */
         .btn-admin-outline {
             display: inline-flex;
@@ -40,7 +47,7 @@
     <header class="navbar">
         <div class="container nav-inner">
             <a href="{{ url('/') }}" class="brand">
-                <span class="brand-icon">🌱</span>
+                <img src="{{ asset('images/logo-foodrescue.png') }}" alt="Logo FoodRescue" class="brand-logo-img">
                 <span class="brand-text">Food<strong>Rescue</strong></span>
             </a>
 
@@ -73,7 +80,7 @@
         <div class="container footer-grid">
             <div class="footer-brand">
                 <a href="{{ url('/') }}" class="brand brand-light">
-                    <span class="brand-icon">🌱</span>
+                    <img src="{{ asset('images/logo-foodrescue.png') }}" alt="Logo FoodRescue" class="brand-logo-img" style="background:#ffffff; padding:3px;">
                     <span class="brand-text">Food<strong>Rescue</strong></span>
                 </a>
                 <p>
