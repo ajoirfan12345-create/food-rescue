@@ -7,210 +7,321 @@ use App\Models\Mitra;
 use App\Models\Produk;
 use App\Models\Transaksi;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
-        // Statistik Katalog Produk
-        $totalProduk    = Produk::count();
-        $produkAktif    = Produk::where('is_active', true)->count();
-        $produkNonaktif = Produk::where('is_active', false)->count();
-        $produkTersedia = Produk::where('is_active', true)->where('stok', '>', 0)->count();
-        $stokMenipis    = Produk::where('is_active', true)->where('stok', '>', 0)->where('stok', '<', 5)->count();
+        $totalProduk              = Produk::count();
+        $aktifDitayangkan         = Produk::where('is_active', true)->count();
+        $produkAktif              = $aktifDitayangkan;
+        $produkNonaktif           = Produk::where('is_active', false)->count();
+        $tidakDitayangkan         = $produkNonaktif;
+        $produkTersedia           = Produk::where('is_active', true)->where('stok', '>', 0)->count();
+        $stokMenipis              = Produk::where('is_active', true)->where('stok', '>', 0)->where('stok', '<=', 5)->count();
+        $persenAktif              = $totalProduk > 0 ? round(($produkAktif / $totalProduk) * 100) : 0;
 
-        // Statistik Transaksi
-        $transaksiHariIni  = Transaksi::whereDate('created_at', Carbon::today())->count();
-        $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
-        $nilaiTransaksi    = Transaksi::where('status', '!=', 'dibatalkan')->sum('total_harga');
-        $kgDiselamatkan    = Transaksi::whereDate('created_at', Carbon::today())
-            ->where('status', '!=', 'dibatalkan')
-            ->sum('jumlah_kg');
+        $totalTransaksi           = Transaksi::count();
+        $transaksiHariIni         = Transaksi::whereDate('created_at', today())->count();
+        $transaksiMenunggu        = Transaksi::where('status', 'menunggu')->count();
+        $transaksiDiproses        = Transaksi::where('status', 'diproses')->count();
+        $transaksiSelesai         = Transaksi::where('status', 'selesai')->count();
+        $transaksiDibatalkan      = Transaksi::where('status', 'dibatalkan')->count();
+        $totalKgDiselamatkan      = Transaksi::where('status', '!=', 'dibatalkan')->sum('jumlah_kg');
+        $totalKgTerselamatkan     = $totalKgDiselamatkan;
+        $totalPendapatan          = Schema::hasColumn('transaksis', 'total_harga')
+            ? Transaksi::where('status', '!=', 'dibatalkan')->sum('total_harga')
+            : 0;
+        $totalPendapatanFormatted = 'Rp ' . number_format($totalPendapatan, 0, ',', '.');
+        $nilaiTransaksiFormatted  = $totalPendapatanFormatted;
 
-        if ($nilaiTransaksi >= 1000000) {
-            $nilaiTransaksiFormatted = 'Rp' . number_format($nilaiTransaksi / 1000000, 2, ',', '.') . ' jt';
-        } else {
-            $nilaiTransaksiFormatted = 'Rp ' . number_format($nilaiTransaksi, 0, ',', '.');
+        $totalPengguna            = User::where(function ($q) {
+            $q->whereNull('role')->orWhere('role', '!=', 'admin');
+        })->count();
+        $totalMitra               = Mitra::count();
+        $mitraAktif               = $totalMitra;
+
+        $relations = [];
+        if (method_exists(Transaksi::class, 'user')) {
+            $relations[] = 'user';
+        }
+        if (method_exists(Transaksi::class, 'produk')) {
+            $relations[] = 'produk';
         }
 
-        // 5 Transaksi Terbaru
-        $transaksiTerbaru = Transaksi::with(['user', 'produk'])
-            ->latest()
-            ->take(5)
-            ->get();
+        $transaksiTerbaru = Transaksi::with($relations)->latest()->take(5)->get();
+        $produkTerbaru    = Produk::with(['kategori', 'mitra'])->latest('id_produk')->take(5)->get();
 
         return view('admin.dashboard', compact(
             'totalProduk',
+            'aktifDitayangkan',
             'produkAktif',
             'produkNonaktif',
+            'tidakDitayangkan',
             'produkTersedia',
             'stokMenipis',
+            'persenAktif',
+            'totalTransaksi',
             'transaksiHariIni',
             'transaksiMenunggu',
+            'transaksiDiproses',
+            'transaksiSelesai',
+            'transaksiDibatalkan',
+            'totalKgDiselamatkan',
+            'totalKgTerselamatkan',
+            'totalPendapatan',
+            'totalPendapatanFormatted',
             'nilaiTransaksiFormatted',
-            'kgDiselamatkan',
-            'transaksiTerbaru'
+            'totalPengguna',
+            'totalMitra',
+            'mitraAktif',
+            'transaksiTerbaru',
+            'produkTerbaru'
         ));
     }
 
-    public function transaksi()
+    public function transaksi(Request $request)
     {
-        // KPI Transaksi
-        $transaksiHariIni  = Transaksi::whereDate('created_at', Carbon::today())->count();
-        $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
-        $pembatalanHariIni = Transaksi::whereDate('created_at', Carbon::today())
-            ->where('status', 'dibatalkan')
-            ->count();
-
-        $nilaiTransaksi = Transaksi::where('status', '!=', 'dibatalkan')->sum('total_harga');
-        if ($nilaiTransaksi >= 1000000) {
-            $nilaiTransaksiFormatted = 'Rp' . number_format($nilaiTransaksi / 1000000, 2, ',', '.') . ' jt';
-        } else {
-            $nilaiTransaksiFormatted = 'Rp ' . number_format($nilaiTransaksi, 0, ',', '.');
+        $relations = [];
+        if (method_exists(Transaksi::class, 'user')) {
+            $relations[] = 'user';
+        }
+        if (method_exists(Transaksi::class, 'produk')) {
+            $relations[] = 'produk';
         }
 
-        // Hitungan per Tab Status
-        $totalSemuaTransaksi = Transaksi::count();
-        $countMenunggu       = $transaksiMenunggu;
-        $countSiapDiambil    = Transaksi::where('status', 'siap_diambil')->count();
-        $countSelesai        = Transaksi::where('status', 'selesai')->count();
-        $countDibatalkan     = Transaksi::where('status', 'dibatalkan')->count();
+        $query = Transaksi::with($relations)->latest();
 
-        // Daftar Transaksi (10 per halaman) & Data Mitra
-        $transaksis = Transaksi::with(['user', 'produk'])
-            ->latest()
-            ->paginate(10);
+        $statusFilter = $request->query('status', 'semua');
+        if ($statusFilter !== 'semua') {
+            $query->where('status', $statusFilter);
+        }
 
-        $mitras = Mitra::all()->keyBy('id');
+        if ($request->filled('q')) {
+            $q = trim($request->query('q'));
+            $query->where(function ($sub) use ($q) {
+                if (Schema::hasColumn('transaksis', 'kode_transaksi')) {
+                    $sub->where('kode_transaksi', 'like', "%{$q}%");
+                }
+                if (method_exists(Transaksi::class, 'user')) {
+                    $sub->orWhereHas('user', function ($u) use ($q) {
+                        $u->where('name', 'like', "%{$q}%");
+                    });
+                }
+                if (method_exists(Transaksi::class, 'produk')) {
+                    $sub->orWhereHas('produk', function ($p) use ($q) {
+                        $p->where('nama_produk', 'like', "%{$q}%");
+                    });
+                }
+            });
+        }
+
+        $transaksis               = $query->paginate(10)->withQueryString();
+        $totalTransaksi           = Transaksi::count();
+        $transaksiMenunggu        = Transaksi::where('status', 'menunggu')->count();
+        $transaksiDiproses        = Transaksi::where('status', 'diproses')->count();
+        $transaksiSelesai         = Transaksi::where('status', 'selesai')->count();
+        $transaksiDibatalkan      = Transaksi::where('status', 'dibatalkan')->count();
+        $totalPendapatan          = Schema::hasColumn('transaksis', 'total_harga')
+            ? Transaksi::where('status', '!=', 'dibatalkan')->sum('total_harga')
+            : 0;
+        $totalPendapatanFormatted = 'Rp ' . number_format($totalPendapatan, 0, ',', '.');
+        $nilaiTransaksiFormatted  = $totalPendapatanFormatted;
 
         return view('admin.transaksi', compact(
-            'transaksiHariIni',
-            'nilaiTransaksiFormatted',
-            'transaksiMenunggu',
-            'pembatalanHariIni',
-            'totalSemuaTransaksi',
-            'countMenunggu',
-            'countSiapDiambil',
-            'countSelesai',
-            'countDibatalkan',
             'transaksis',
-            'mitras'
+            'statusFilter',
+            'totalTransaksi',
+            'transaksiMenunggu',
+            'transaksiDiproses',
+            'transaksiSelesai',
+            'transaksiDibatalkan',
+            'totalPendapatan',
+            'totalPendapatanFormatted',
+            'nilaiTransaksiFormatted'
         ));
     }
 
     public function laporan()
     {
-        $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
+        $totalProduk              = Produk::count();
+        $aktifDitayangkan         = Produk::where('is_active', true)->count();
+        $produkAktif              = $aktifDitayangkan;
+        $produkNonaktif           = Produk::where('is_active', false)->count();
+        $totalTransaksi           = Transaksi::count();
+        $transaksiHariIni         = Transaksi::whereDate('created_at', today())->count();
+        $transaksiMenunggu        = Transaksi::where('status', 'menunggu')->count();
+        $transaksiDiproses        = Transaksi::where('status', 'diproses')->count();
+        $transaksiSelesai         = Transaksi::where('status', 'selesai')->count();
+        $transaksiDibatalkan      = Transaksi::where('status', 'dibatalkan')->count();
 
-        // KPI Utama Laporan
-        $totalTransaksi = Transaksi::count();
-        $totalPendapatan = Transaksi::where('status', '!=', 'dibatalkan')->sum('total_harga');
-        if ($totalPendapatan >= 1000000) {
-            $totalPendapatanFormatted = 'Rp' . number_format($totalPendapatan / 1000000, 2, ',', '.') . ' jt';
-        } else {
-            $totalPendapatanFormatted = 'Rp ' . number_format($totalPendapatan, 0, ',', '.');
-        }
+        $selesaiCount             = $transaksiSelesai;
+        $menungguCount            = $transaksiMenunggu + $transaksiDiproses;
+        $dibatalkanCount          = $transaksiDibatalkan;
+        $diprosesCount            = $transaksiDiproses;
 
-        $totalKgTerselamatkan = Transaksi::where('status', '!=', 'dibatalkan')->sum('jumlah_kg');
-        $mitraAktif           = Mitra::where('is_active', true)->count();
+        $selesaiPersen            = $totalTransaksi > 0 ? round(($selesaiCount / $totalTransaksi) * 100) : 0;
+        $menungguPersen           = $totalTransaksi > 0 ? round(($menungguCount / $totalTransaksi) * 100) : 0;
+        $dibatalkanPersen         = $totalTransaksi > 0 ? round(($dibatalkanCount / $totalTransaksi) * 100) : 0;
+        $diprosesPersen           = $totalTransaksi > 0 ? round(($diprosesCount / $totalTransaksi) * 100) : 0;
 
-        // Grafik Tren Transaksi 8 Hari Terakhir
-        $rawChart = [];
+        $totalKgDiselamatkan      = Transaksi::where('status', '!=', 'dibatalkan')->sum('jumlah_kg');
+        $totalKgTerselamatkan     = $totalKgDiselamatkan;
+        $totalPendapatan          = Schema::hasColumn('transaksis', 'total_harga')
+            ? Transaksi::where('status', '!=', 'dibatalkan')->sum('total_harga')
+            : 0;
+        $totalPendapatanFormatted = 'Rp ' . number_format($totalPendapatan, 0, ',', '.');
+        $nilaiTransaksiFormatted  = $totalPendapatanFormatted;
+        $totalPengguna            = User::where(function ($q) {
+            $q->whereNull('role')->orWhere('role', '!=', 'admin');
+        })->count();
+        $totalMitra               = Mitra::count();
+        $mitraAktif               = $totalMitra;
+        $kategoris                = $this->syncKategoris();
+
+        $harian = [];
         for ($i = 7; $i >= 0; $i--) {
-            $tanggal = Carbon::today()->subDays($i);
-            $jumlah  = Transaksi::whereDate('created_at', $tanggal)->count();
-            $rawChart[] = [
-                'tgl'      => $tanggal->format('d M'),
-                'jumlah'   => $jumlah,
-                'is_today' => $i === 0,
+            $tanggal = now()->subDays($i);
+            $jumlah  = Transaksi::whereDate('created_at', $tanggal->toDateString())->count();
+            $harian[] = [
+                'tgl'    => $tanggal->format('d M'),
+                'jumlah' => $jumlah,
             ];
         }
-
-        $maxJumlah = max(array_column($rawChart, 'jumlah'));
-        $bars = [];
-        foreach ($rawChart as $item) {
-            if ($maxJumlah > 0 && $item['jumlah'] > 0) {
-                $persenTinggi = max(15, round(($item['jumlah'] / $maxJumlah) * 100));
-            } else {
-                $persenTinggi = 10;
-            }
-
-            $bg = '#a7f3d0';
-            if ($item['is_today']) {
-                $bg = '#0b4f2c';
-            } elseif ($persenTinggi >= 70) {
-                $bg = '#34d399';
-            }
-
-            $bars[] = [
+        $maxJumlah = max(array_column($harian, 'jumlah') ?: [0]);
+        $bars = array_map(function ($item) use ($maxJumlah) {
+            $persen = ($maxJumlah > 0 && $item['jumlah'] > 0)
+                ? max(14, round(($item['jumlah'] / $maxJumlah) * 100))
+                : 8;
+            return [
                 'tgl'    => $item['tgl'],
-                'h'      => $persenTinggi . '%',
-                'bg'     => $bg,
                 'jumlah' => $item['jumlah'],
+                'h'      => $persen . '%',
+                'bg'     => $item['jumlah'] > 0 ? '#0b4f2c' : '#e2e8f0',
             ];
+        }, $harian);
+
+        $relations = [];
+        if (method_exists(Transaksi::class, 'user')) {
+            $relations[] = 'user';
         }
-
-        // Ringkasan Status Pesanan
-        $selesaiCount    = Transaksi::where('status', 'selesai')->count();
-        $menungguCount   = Transaksi::whereIn('status', ['menunggu', 'siap_diambil'])->count();
-        $dibatalkanCount = Transaksi::where('status', 'dibatalkan')->count();
-
-        $selesaiPersen    = $totalTransaksi > 0 ? round(($selesaiCount / $totalTransaksi) * 100) : 0;
-        $menungguPersen   = $totalTransaksi > 0 ? round(($menungguCount / $totalTransaksi) * 100) : 0;
-        $dibatalkanPersen = $totalTransaksi > 0 ? round(($dibatalkanCount / $totalTransaksi) * 100) : 0;
-
-        // Produk Paling Diminati (Top 5)
-        $topPenjualan = Transaksi::select(
-                'produk_id',
-                DB::raw('SUM(jumlah_kg) as total_kg'),
-                DB::raw('SUM(total_harga) as total_pendapatan')
-            )
-            ->where('status', '!=', 'dibatalkan')
-            ->groupBy('produk_id')
-            ->orderByDesc('total_kg')
-            ->take(5)
-            ->get();
-
-        $produks   = Produk::all()->keyBy('id_produk');
-        $kategoris = Kategori::all()->keyBy('id_kategori');
-
-        $produkTerlaris = [];
-        foreach ($topPenjualan as $row) {
-            $prod = $produks->get($row->produk_id);
-            $kat  = $prod ? $kategoris->get($prod->id_kategori) : null;
-
-            $produkTerlaris[] = [
-                'nama'       => $prod->nama_produk ?? 'Produk dihapus',
-                'kategori'   => $kat->nama_kategori ?? 'Umum',
-                'terjual'    => $row->total_kg . ' Kg',
-                'pendapatan' => 'Rp ' . number_format($row->total_pendapatan, 0, ',', '.'),
-            ];
+        if (method_exists(Transaksi::class, 'produk')) {
+            $relations[] = 'produk';
         }
+        $transaksis     = Transaksi::with($relations)->latest()->take(10)->get();
+        $produkTerlaris = Produk::with(['kategori', 'mitra'])->latest('id_produk')->take(5)->get();
+        $topProduk      = $produkTerlaris;
+        $topMitra       = Mitra::take(5)->get();
 
         return view('admin.laporan', compact(
-            'transaksiMenunggu',
+            'totalProduk',
+            'aktifDitayangkan',
+            'produkAktif',
+            'produkNonaktif',
             'totalTransaksi',
-            'totalPendapatanFormatted',
-            'totalKgTerselamatkan',
-            'mitraAktif',
-            'bars',
+            'transaksiHariIni',
+            'transaksiMenunggu',
+            'transaksiDiproses',
+            'transaksiSelesai',
+            'transaksiDibatalkan',
             'selesaiCount',
-            'selesaiPersen',
             'menungguCount',
-            'menungguPersen',
             'dibatalkanCount',
+            'diprosesCount',
+            'selesaiPersen',
+            'menungguPersen',
             'dibatalkanPersen',
-            'produkTerlaris'
+            'diprosesPersen',
+            'totalKgDiselamatkan',
+            'totalKgTerselamatkan',
+            'totalPendapatan',
+            'totalPendapatanFormatted',
+            'nilaiTransaksiFormatted',
+            'totalPengguna',
+            'totalMitra',
+            'mitraAktif',
+            'kategoris',
+            'bars',
+            'transaksis',
+            'produkTerlaris',
+            'topProduk',
+            'topMitra'
         ));
     }
 
-    // =========================================================
-    // MANAJEMEN PRODUK (LIST -> TAMBAH -> EDIT -> HAPUS)
-    // =========================================================
+    public function pengguna(Request $request)
+    {
+        $search     = trim((string) $request->query('q', ''));
+        $roleFilter = $request->query('role', 'semua');
+
+        $mitraQuery = Mitra::latest();
+        $userQuery  = User::where(function ($q) {
+            $q->whereNull('role')->orWhere('role', '!=', 'admin');
+        })->latest();
+
+        if ($search !== '') {
+            $mitraQuery->where(function ($q) use ($search) {
+                $q->where('nama_toko', 'like', "%{$search}%")
+                    ->orWhere('alamat', 'like', "%{$search}%")
+                    ->orWhere('no_hp', 'like', "%{$search}%");
+            });
+
+            $userQuery->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        $mitras = $roleFilter === 'pembeli' ? collect() : $mitraQuery->get();
+        $users  = $roleFilter === 'mitra' ? collect() : $userQuery->get();
+
+        $totalMitra    = Mitra::count();
+        $mitraAktif    = $totalMitra;
+        $totalPembeli  = User::where(function ($q) {
+            $q->whereNull('role')->orWhere('role', '!=', 'admin');
+        })->count();
+        $totalPengguna = $totalMitra + $totalPembeli;
+
+        $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
+
+        return view('admin.pengguna', compact(
+            'users',
+            'mitras',
+            'search',
+            'roleFilter',
+            'totalPengguna',
+            'totalMitra',
+            'mitraAktif',
+            'totalPembeli',
+            'transaksiMenunggu'
+        ));
+    }
+
+    public function destroyPengguna($id)
+    {
+        $user = User::findOrFail($id);
+
+        if (auth()->id() === $user->id) {
+            return back()->with('error', 'Akun admin yang sedang login tidak dapat dihapus.');
+        }
+
+        $user->delete();
+
+        return back()->with('success', 'Pengguna berhasil dihapus.');
+    }
+
+    public function destroyMitra($id)
+    {
+        $mitra = Mitra::findOrFail($id);
+        $mitra->delete();
+
+        return back()->with('success', 'Mitra berhasil dihapus.');
+    }
+
     public function produk(Request $request)
     {
         $query = Produk::with(['kategori', 'mitra'])->latest('id_produk');
@@ -225,7 +336,13 @@ class AdminController extends Controller
         }
 
         if ($request->filled('kategori')) {
-            $query->where('id_kategori', $request->query('kategori'));
+            $katId = (string) $request->query('kategori');
+            $query->where(function ($sub) use ($katId) {
+                $sub->where('id_kategori', $katId);
+                if ($this->hasProdukColumn('kategori_ids')) {
+                    $sub->orWhere('kategori_ids', 'like', '%"' . $katId . '"%');
+                }
+            });
         }
 
         if ($request->filled('q')) {
@@ -239,13 +356,13 @@ class AdminController extends Controller
             });
         }
 
-        $produks = $query->paginate(10)->withQueryString();
-        $kategoris = Kategori::orderBy('nama_kategori')->get();
+        $produks   = $query->paginate(10)->withQueryString();
+        $kategoris = $this->syncKategoris();
 
-        $totalProduk     = Produk::count();
-        $aktifDitayangkan = Produk::where('is_active', true)->count();
-        $stokMenipis     = Produk::where('is_active', true)->where('stok', '>', 0)->where('stok', '<=', 5)->count();
-        $tidakDitayangkan = Produk::where('is_active', false)->count();
+        $totalProduk       = Produk::count();
+        $aktifDitayangkan  = Produk::where('is_active', true)->count();
+        $stokMenipis       = Produk::where('is_active', true)->where('stok', '>', 0)->where('stok', '<=', 5)->count();
+        $tidakDitayangkan  = Produk::where('is_active', false)->count();
         $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
 
         return view('admin.produk', compact(
@@ -262,7 +379,7 @@ class AdminController extends Controller
 
     public function createProduk()
     {
-        $kategoris = Kategori::orderBy('nama_kategori')->get();
+        $kategoris         = $this->syncKategoris();
         $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
 
         return view('admin.tambah-produk', compact('kategoris', 'transaksiMenunggu'));
@@ -272,7 +389,8 @@ class AdminController extends Controller
     {
         $validated = $request->validate([
             'nama_produk'       => 'required|string|max:150',
-            'id_kategori'       => 'required|exists:kategoris,id_kategori',
+            'id_kategori'       => 'required|array|min:1',
+            'id_kategori.*'     => 'exists:kategoris,id_kategori',
             'nama_toko'         => 'required|string|max:150',
             'deskripsi'         => 'nullable|string',
             'harga'             => 'required|numeric|min:0',
@@ -280,17 +398,24 @@ class AdminController extends Controller
             'stok'              => 'required|numeric|min:0',
             'mulai_pengambilan' => 'nullable|string|max:20',
             'batas_pengambilan' => 'nullable|string|max:20',
-            'gambar'            => 'nullable|image|max:2048',
+            'gambar'            => 'nullable|array|max:5',
+            'gambar.*'          => 'image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
-        $gambarPath = null;
+        $this->ensureKategoriIdsColumn();
+
+        $kategoriIds = array_values(array_unique(array_map('strval', $validated['id_kategori'])));
+
+        $gambarPaths = [];
         if ($request->hasFile('gambar')) {
-            $gambarPath = $request->file('gambar')->store('produk', 'public');
+            foreach ($request->file('gambar') as $file) {
+                $gambarPaths[] = $file->store('produk', 'public');
+            }
         }
 
         $data = [
-            'id_kategori'       => $validated['id_kategori'],
-            'mitra_id'          => null, // Tidak membuat mitra palsu di tabel mitras
+            'id_kategori'       => (int) $kategoriIds[0],
+            'mitra_id'          => null,
             'link_eksternal'    => $validated['nama_toko'],
             'nama_produk'       => $validated['nama_produk'],
             'deskripsi'         => $validated['deskripsi'] ?? null,
@@ -302,8 +427,14 @@ class AdminController extends Controller
             'is_active'         => $request->boolean('is_active', true),
         ];
 
-        if ($gambarPath) {
-            $data['gambar'] = $gambarPath;
+        if ($this->hasProdukColumn('kategori_ids')) {
+            $data['kategori_ids'] = $kategoriIds;
+        }
+
+        if (count($gambarPaths) > 1) {
+            $data['gambar'] = json_encode($gambarPaths);
+        } elseif (count($gambarPaths) === 1) {
+            $data['gambar'] = $gambarPaths[0];
         }
 
         if (auth()->check() && $this->hasProdukColumn('id_admin')) {
@@ -318,8 +449,8 @@ class AdminController extends Controller
 
     public function editProduk($id)
     {
-        $produk = Produk::with(['kategori', 'mitra'])->findOrFail($id);
-        $kategoris = Kategori::orderBy('nama_kategori')->get();
+        $produk            = Produk::findOrFail($id);
+        $kategoris         = $this->syncKategoris();
         $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
 
         return view('admin.edit-produk', compact('produk', 'kategoris', 'transaksiMenunggu'));
@@ -331,7 +462,8 @@ class AdminController extends Controller
 
         $validated = $request->validate([
             'nama_produk'       => 'required|string|max:150',
-            'id_kategori'       => 'required|exists:kategoris,id_kategori',
+            'id_kategori'       => 'required|array|min:1',
+            'id_kategori.*'     => 'exists:kategoris,id_kategori',
             'nama_toko'         => 'required|string|max:150',
             'deskripsi'         => 'nullable|string',
             'harga'             => 'required|numeric|min:0',
@@ -339,18 +471,32 @@ class AdminController extends Controller
             'stok'              => 'required|numeric|min:0',
             'mulai_pengambilan' => 'nullable|string|max:20',
             'batas_pengambilan' => 'nullable|string|max:20',
-            'gambar'            => 'nullable|image|max:2048',
+            'gambar'            => 'nullable|array|max:5',
+            'gambar.*'          => 'image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
+        $this->ensureKategoriIdsColumn();
+
+        $kategoriIds = array_values(array_unique(array_map('strval', $validated['id_kategori'])));
+
         if ($request->hasFile('gambar')) {
-            if ($produk->gambar && str_starts_with($produk->gambar, 'produk/') && Storage::disk('public')->exists($produk->gambar)) {
-                Storage::disk('public')->delete($produk->gambar);
+            $this->deleteProdukImages($produk->gambar);
+
+            $gambarPaths = [];
+            foreach ($request->file('gambar') as $file) {
+                $gambarPaths[] = $file->store('produk', 'public');
             }
-            $produk->gambar = $request->file('gambar')->store('produk', 'public');
+
+            $produk->gambar = count($gambarPaths) > 1
+                ? json_encode($gambarPaths)
+                : ($gambarPaths[0] ?? null);
         }
 
         $produk->nama_produk       = $validated['nama_produk'];
-        $produk->id_kategori       = $validated['id_kategori'];
+        $produk->id_kategori       = (int) $kategoriIds[0];
+        if ($this->hasProdukColumn('kategori_ids')) {
+            $produk->kategori_ids  = $kategoriIds;
+        }
         $produk->deskripsi         = $validated['deskripsi'] ?? null;
         $produk->harga             = $validated['harga'];
         $produk->harga_normal      = $validated['harga_normal'] ?? null;
@@ -359,7 +505,6 @@ class AdminController extends Controller
         $produk->batas_pengambilan = $validated['batas_pengambilan'] ?? null;
         $produk->is_active         = $request->boolean('is_active');
 
-        // Jika produk berasal dari web (mitra_id null), simpan nama toko di link_eksternal
         if (is_null($produk->mitra_id)) {
             $produk->link_eksternal = $validated['nama_toko'];
         }
@@ -373,96 +518,60 @@ class AdminController extends Controller
     public function destroyProduk($id)
     {
         $produk = Produk::findOrFail($id);
-        $nama = $produk->nama_produk;
-
-        if ($produk->gambar && str_starts_with($produk->gambar, 'produk/') && Storage::disk('public')->exists($produk->gambar)) {
-            Storage::disk('public')->delete($produk->gambar);
-        }
-
+        $this->deleteProdukImages($produk->gambar);
         $produk->delete();
 
         return redirect()->route('admin.produk.index')
-            ->with('success', 'Produk "' . $nama . '" berhasil dihapus.');
+            ->with('success', 'Produk "' . $produk->nama_produk . '" berhasil dihapus.');
+    }
+
+    private function syncKategoris()
+    {
+        $defaults = [
+            'Ampas Tahu',
+            'Sayur & Buah',
+            'Roti Kering',
+            'Nasi & Dapur',
+            'Ampas Kelapa',
+        ];
+
+        foreach ($defaults as $nama) {
+            Kategori::firstOrCreate(['nama_kategori' => $nama]);
+        }
+
+        return Kategori::orderBy('id_kategori')->get();
     }
 
     private function hasProdukColumn(string $column): bool
     {
-        return DB::getSchemaBuilder()->hasColumn('produks', $column);
+        return Schema::hasColumn('produks', $column);
     }
 
-    // =========================================================
-    // KELOLA PENGGUNA (USERS MOBILE & MITRA TERDAFTAR)
-    // =========================================================
-    public function pengguna(Request $request)
+    private function ensureKategoriIdsColumn(): void
     {
-        $roleFilter = $request->query('role', 'semua');
-        $search = trim((string) $request->query('q', ''));
-
-        $pembeliQuery = User::where(function ($q) {
-            $q->whereNull('role')->orWhere('role', '!=', 'admin');
-        });
-
-        $usersQuery = (clone $pembeliQuery)->withCount('transaksis')->latest();
-        if ($search !== '') {
-            $usersQuery->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
+        if (!$this->hasProdukColumn('kategori_ids')) {
+            try {
+                DB::statement('ALTER TABLE produks ADD COLUMN kategori_ids TEXT NULL AFTER id_kategori');
+            } catch (\Throwable $e) {
+                // Abaikan jika hak akses DDL dibatasi
+            }
         }
-        $users = ($roleFilter === 'mitra') ? collect() : $usersQuery->get();
+    }
 
-        $mitrasQuery = Mitra::withCount('produks')->latest();
-        if ($search !== '') {
-            $mitrasQuery->where(function ($q) use ($search) {
-                $q->where('nama_toko', 'like', "%{$search}%")
-                    ->orWhere('alamat', 'like', "%{$search}%")
-                    ->orWhere('no_hp', 'like', "%{$search}%");
-            });
+    private function deleteProdukImages(?string $gambar): void
+    {
+        if (empty($gambar)) {
+            return;
         }
-        $mitras = ($roleFilter === 'pembeli') ? collect() : $mitrasQuery->get();
 
-        $totalPembeli      = (clone $pembeliQuery)->count();
-        $totalMitra        = Mitra::count();
-        $totalPengguna     = $totalPembeli + $totalMitra;
-        $mitraAktif        = Mitra::where('is_active', true)->count();
-        $transaksiMenunggu = Transaksi::where('status', 'menunggu')->count();
+        $paths = str_starts_with(trim($gambar), '[')
+            ? (json_decode($gambar, true) ?? [])
+            : [$gambar];
 
-        return view('admin.pengguna', compact(
-            'users',
-            'mitras',
-            'roleFilter',
-            'search',
-            'totalPengguna',
-            'totalPembeli',
-            'totalMitra',
-            'mitraAktif',
-            'transaksiMenunggu'
-        ));
-    }
-
-    public function destroyPengguna($id)
-    {
-        $user = User::where(function ($q) {
-            $q->whereNull('role')->orWhere('role', '!=', 'admin');
-        })->findOrFail($id);
-
-        $nama = $user->name;
-        $user->delete();
-
-        return redirect()->route('admin.pengguna')
-            ->with('success', 'Akun pengguna "' . $nama . '" berhasil dihapus.');
-    }
-
-    public function destroyMitra($id)
-    {
-        $mitra = Mitra::findOrFail($id);
-        $nama = $mitra->nama_toko;
-
-        // Lepas relasi produk agar produk tetap aman tidak ikut terhapus
-        Produk::where('mitra_id', $mitra->id)->update(['mitra_id' => null]);
-        $mitra->delete();
-
-        return redirect()->route('admin.pengguna')
-            ->with('success', 'Data mitra "' . $nama . '" berhasil dihapus.');
+        foreach ($paths as $path) {
+            if ($path && str_starts_with($path, 'produk/')) {
+                Storage::disk('public')->delete($path);
+            }
+        }
     }
 }

@@ -152,11 +152,36 @@
                 </thead>
                 <tbody>
                     @forelse ($produkTerlaris as $item)
+                        @php
+                            $namaProduk = is_array($item)
+                                ? ($item['nama'] ?? $item['nama_produk'] ?? '-')
+                                : ($item->nama_produk ?? $item->nama ?? '-');
+
+                            $kategoriNama = is_array($item)
+                                ? (is_array($item['kategori'] ?? null)
+                                    ? ($item['kategori']['nama_kategori'] ?? '-')
+                                    : ($item['kategori'] ?? '-'))
+                                : (is_object($item->kategori ?? null)
+                                    ? ($item->kategori->nama_kategori ?? '-')
+                                    : ($item->kategori ?? '-'));
+
+                            $terjualVal = is_array($item)
+                                ? ($item['terjual'] ?? $item['total_terjual'] ?? 0)
+                                : ($item->terjual ?? $item->total_terjual ?? 0);
+
+                            $pendapatanRaw = is_array($item)
+                                ? ($item['pendapatan'] ?? $item['total_pendapatan'] ?? 0)
+                                : ($item->pendapatan ?? $item->total_pendapatan ?? 0);
+
+                            $pendapatanFormatted = is_numeric($pendapatanRaw)
+                                ? 'Rp ' . number_format((float) $pendapatanRaw, 0, ',', '.')
+                                : $pendapatanRaw;
+                        @endphp
                         <tr>
-                            <td><strong>{{ $item['nama'] }}</strong></td>
-                            <td>{{ $item['kategori'] }}</td>
-                            <td>{{ $item['terjual'] }}</td>
-                            <td><strong>{{ $item['pendapatan'] }}</strong></td>
+                            <td><strong>{{ $namaProduk }}</strong></td>
+                            <td>{{ $kategoriNama }}</td>
+                            <td>{{ $terjualVal }}</td>
+                            <td><strong>{{ $pendapatanFormatted }}</strong></td>
                         </tr>
                     @empty
                         <tr>

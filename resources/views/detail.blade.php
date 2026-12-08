@@ -5,7 +5,7 @@
 @section('content')
 @php
     $namaProduk = $produk?->nama_produk ?? 'Produk Pakan';
-    $kategoriNama = $produk?->kategori?->nama_kategori ?? 'Pakan Surplus';
+    $kategoriNama = $produk?->nama_kategori_lengkap ?? 'Pakan Surplus';
     $namaToko = $produk?->mitra?->nama_toko ?? ($produk?->link_eksternal ?? 'Mitra FoodRescue');
     $alamatToko = $produk?->mitra?->alamat ?? 'Bandar Lampung';
     $stokVal = !is_null($produk) ? (float) ($produk->stok ?? 0) : 0;
@@ -22,9 +22,8 @@
         $jadwalLabel = 'Sesuai jadwal toko hari ini';
     }
 
-    $imgUtama = (!empty($produk?->gambar) && str_starts_with($produk->gambar, 'produk/'))
-        ? asset('storage/' . $produk->gambar)
-        : asset('images/' . ($produk?->gambar ?? 'potongan-sayur.jpg'));
+    $daftarFoto = $produk?->daftar_gambar_urls ?? [asset('images/potongan-sayur.jpg')];
+    $imgUtama = $daftarFoto[0] ?? asset('images/potongan-sayur.jpg');
 
     $deskripsiBahan = $produk?->deskripsi ?: (
         $namaProduk . ' dari ' . $namaToko . ' yang tersedia untuk diambil langsung sesuai jadwal. Pastikan memeriksa kondisi bahan saat pengambilan dan sesuaikan dengan kebutuhan ternak.'
@@ -108,13 +107,17 @@
         margin-top: 10px;
     }
     .thumb-btn {
-        border: 1.5px solid #e5e7eb;
+        border: 2px solid #e5e7eb;
         border-radius: 8px;
         overflow: hidden;
         padding: 0;
         background: #fff;
         height: 74px;
         cursor: pointer;
+        transition: border-color 0.2s, transform 0.15s;
+    }
+    .thumb-btn:hover {
+        border-color: #86efac;
     }
     .thumb-btn.active {
         border-color: #134E2B;
@@ -171,30 +174,15 @@
         font-size: 11px;
         color: #9ca3af;
         font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
     .product-h1 {
         font-size: 30px;
         font-weight: 800;
         color: #111827;
-        margin: 0 0 8px;
+        margin: 0 0 14px;
         line-height: 1.2;
-    }
-    .ternak-tags {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        flex-wrap: wrap;
-        margin-bottom: 14px;
-        font-size: 10.5px;
-        color: #6b7280;
-    }
-    .ternak-tag {
-        background: #f0fdf4;
-        color: #15803d;
-        border: 1px solid #bbf7d0;
-        padding: 2px 8px;
-        border-radius: 999px;
-        font-weight: 600;
     }
 
     .panel-box {
@@ -442,20 +430,19 @@
                 <span class="surplus-badge">🌿 Surplus Hari Ini</span>
             </div>
 
-            <div class="thumb-row">
-                <button type="button" class="thumb-btn active" onclick="gantiFoto('{{ $imgUtama }}', this)">
-                    <img src="{{ $imgUtama }}" alt="{{ $namaProduk }}" onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
-                </button>
-                <button type="button" class="thumb-btn" onclick="gantiFoto('{{ $imgUtama }}', this)">
-                    <img src="{{ $imgUtama }}" alt="{{ $namaProduk }}" onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
-                </button>
-                <button type="button" class="thumb-btn" onclick="gantiFoto('{{ $imgUtama }}', this)">
-                    <img src="{{ $imgUtama }}" alt="{{ $namaProduk }}" onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
-                </button>
-                <button type="button" class="thumb-btn" onclick="gantiFoto('{{ $imgUtama }}', this)">
-                    <img src="{{ $imgUtama }}" alt="{{ $namaProduk }}" onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
-                </button>
-            </div>
+            @if (count($daftarFoto) > 1)
+                <div class="thumb-row">
+                    @foreach ($daftarFoto as $idx => $fotoUrl)
+                        <button type="button"
+                                class="thumb-btn {{ $idx === 0 ? 'active' : '' }}"
+                                onclick="gantiFoto('{{ $fotoUrl }}', this)">
+                            <img src="{{ $fotoUrl }}"
+                                 alt="{{ $namaProduk }} - Foto {{ $idx + 1 }}"
+                                 onerror="this.src='{{ asset('images/potongan-sayur.jpg') }}'">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
 
             <div class="quick-perks">
                 <div class="perk-box">
@@ -482,13 +469,6 @@
             </div>
 
             <h1 class="product-h1">{{ $namaProduk }}</h1>
-
-            <div class="ternak-tags">
-                <span>COCOK UNTUK:</span>
-                <span class="ternak-tag">Kambing</span>
-                <span class="ternak-tag">Sapi</span>
-                <span class="ternak-tag">Kelinci</span>
-            </div>
 
             <div class="panel-box">
                 <div class="price-label-sm">HARGA PAKAN SURPLUS</div>
@@ -567,10 +547,6 @@
                     <strong>{{ $stokLabel }}</strong>
                 </div>
                 <div class="rincian-row">
-                    <span>Cocok Untuk</span>
-                    <strong>Kambing • Sapi • Kelinci</strong>
-                </div>
-                <div class="rincian-row">
                     <span>Perlu Diolah</span>
                     <strong>Dicuci dan dipotong</strong>
                 </div>
@@ -599,9 +575,7 @@
             <div class="similar-grid">
                 @foreach ($serupaItems as $sim)
                     @php
-                        $simImg = (!empty($sim->gambar) && str_starts_with($sim->gambar, 'produk/'))
-                            ? asset('storage/' . $sim->gambar)
-                            : asset('images/' . ($sim->gambar ?? 'potongan-sayur.jpg'));
+                        $simImg = $sim->foto_utama_url;
                         $simStok = (float) ($sim->stok ?? 0);
                         $simToko = $sim->mitra->nama_toko ?? ($sim->link_eksternal ?? 'Mitra FoodRescue');
                         $simBatas = $sim->batas_pengambilan ? ('Ambil s/d ' . substr($sim->batas_pengambilan, 0, 5)) : 'Ambil hari ini';
@@ -612,9 +586,9 @@
                             <span class="sim-time">{{ $simBatas }}</span>
                         </div>
                         <div class="sim-body">
-                            <div style="display:flex; justify-content:space-between; font-size:9.5px; font-weight:700; margin-bottom:4px;">
-                                <span style="color:#15803d;">{{ strtoupper($sim->kategori->nama_kategori ?? 'PAKAN SURPLUS') }}</span>
-                                <span style="color:#d97706;">Sisa {{ rtrim(rtrim(number_format($simStok, 1, ',', '.'), '0'), ',') ?: 0 }} kg</span>
+                            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px; font-size:9.5px; font-weight:700; margin-bottom:4px;">
+                                <span style="color:#15803d; line-height:1.3;">{{ strtoupper($sim->nama_kategori_lengkap) }}</span>
+                                <span style="color:#d97706; white-space:nowrap; flex-shrink:0;">Sisa {{ rtrim(rtrim(number_format($simStok, 1, ',', '.'), '0'), ',') ?: 0 }} kg</span>
                             </div>
                             <strong style="font-size:12.5px; color:#111827; margin-bottom:2px;">{{ $sim->nama_produk }}</strong>
                             <div style="font-size:10.5px; color:#6b7280; margin-bottom:8px;">📍 {{ $simToko }}</div>
